@@ -35,6 +35,13 @@
  *   turns on with the given quantity, and WooCommerce derives in stock or out of stock from it.
  *   Texts, prices, categories and images stay as they are, unlike products[], which rewrites
  *   every field. What a product had before is kept in its _gtm_drop_prev_stock meta (JSON).
+ *   Each product is read back from the database after the save, and a product whose stock other
+ *   code changed back is reported with the plugins hooked into stock (live site, 2026-11-28).
+ * - brands[]: the brand of one product, by "id" or "sku" and the brand's slug (SEO run,
+ *   2026-11-28: three products had no brand, so their pages had none in the product markup and
+ *   their brand pages did not list them). Only the brand changes. A product that has another
+ *   brand keeps it unless the entry says "replace"; "slug" guards against a different product
+ *   at that ID. What it had is kept in its _gtm_drop_prev_brand meta (JSON).
  *
  * The scan runs on the next dashboard page load of a shop manager and hourly through WP-Cron. A
  * processed package moves to done/ (or failed/ when nothing could be imported), a line per item
@@ -93,6 +100,9 @@ final class Drop {
 
 	/** Stock a product had before a stock[] entry changed it (JSON: manage, quantity, status, package, time). */
 	public const META_PREV_STOCK = '_gtm_drop_prev_stock';
+
+	/** Brands a product had before a brands[] entry changed them (JSON: brands, package, time). */
+	public const META_PREV_BRAND = '_gtm_drop_prev_brand';
 
 	public const IMAGE_TYPES = [ 'webp', 'jpg', 'jpeg', 'png' ];
 
@@ -228,7 +238,8 @@ final class Drop {
 		$posts    = is_array( $data ) && is_array( $data['posts'] ?? null ) ? $data['posts'] : [];
 		$terms    = is_array( $data ) && is_array( $data['terms'] ?? null ) ? $data['terms'] : [];
 		$stock    = is_array( $data ) && is_array( $data['stock'] ?? null ) ? $data['stock'] : [];
-		if ( ! is_array( $data ) || (int) ( $data['version'] ?? 0 ) !== self::VERSION || ( ! $products && ! $pages && ! $media && ! $posts && ! $terms && ! $stock ) ) {
+		$brands   = is_array( $data ) && is_array( $data['brands'] ?? null ) ? $data['brands'] : [];
+		if ( ! is_array( $data ) || (int) ( $data['version'] ?? 0 ) !== self::VERSION || ( ! $products && ! $pages && ! $media && ! $posts && ! $terms && ! $stock && ! $brands ) ) {
 			if ( $read ) {
 				$result['errors'][] = __( 'manifest.json is missing or not a version 1 package.', 'gadgetim-core' );
 			}
@@ -253,6 +264,15 @@ final class Drop {
 			foreach ( $terms as $t ) {
 				$item = is_array( $t ) ? self::import_term( $t, $name ) : [ 'error' => 'invalid entry' ];
 				self::collect( $result, $item, is_array( $t ) ? rawurldecode( (string) ( $t['slug'] ?? '' ) ) : '' );
+			}
+			$brand_changed = false;
+			foreach ( $brands as $b ) {
+				$item          = is_array( $b ) ? self::import_brand( $b, $name ) : [ 'error' => 'invalid entry' ];
+				$brand_changed = $brand_changed || 'brand' === ( $item['action'] ?? '' );
+				self::collect( $result, $item, '' );
+			}
+			if ( $brand_changed ) {
+				Cache::purge_all();
 			}
 			// Stock last: it also covers the products this package created.
 			foreach ( $stock as $s ) {
@@ -667,6 +687,63 @@ final class Drop {
 	}
 
 	/**
+	 * Gives one product a brand (a brands[] entry).
+	 *
+	 * @param array  $b       Manifest entry: "id" or "sku", "brand" (slug), optional "slug" (the
+	 *                        product's own slug, a guard) and "replace".
+	 * @param string $package Package name.
+	 * @return array Result item, or [ 'error' => … ].
+	 */
+	public static function import_brand( array $b, string $package ): array {
+		$slug = sanitize_title( (string) ( $b['brand'] ?? '' ) );
+		$sku  = sanitize_text_field( (string) ( $b['sku'] ?? '' ) );
+		$id   = '' !== $sku ? (int) wc_get_product_id_by_sku( $sku ) : (int) ( $b['id'] ?? 0 );
+		$name = '' !== $sku ? $sku : '#' . (int) ( $b['id'] ?? 0 );
+		if ( '' === $slug ) {
+			return [ 'error' => $name . ': ' . __( 'a brand entry needs the slug of the brand in "brand".', 'gadgetim-core' ) ];
+		}
+		$product = $id > 0 ? wc_get_product( $id ) : null;
+		if ( ! $product instanceof WC_Product || $product->is_type( 'variation' ) ) {
+			return [ 'error' => $name . ': ' . __( 'no product has this ID or SKU on this site.', 'gadgetim-core' ) ];
+		}
+		$guard = (string) ( $b['slug'] ?? '' );
+		if ( '' !== $guard && rawurldecode( $guard ) !== rawurldecode( (string) $product->get_slug( 'edit' ) ) ) {
+			return [ 'error' => $name . ': ' . __( 'the product at this ID on this site is a different one; nothing was changed.', 'gadgetim-core' ) ];
+		}
+		$term = get_term_by( 'slug', $slug, Brands::TAXONOMY );
+		if ( ! $term instanceof WP_Term ) {
+			/* translators: %s: brand slug */
+			return [ 'error' => $name . ': ' . sprintf( __( 'no brand "%s" on this site.', 'gadgetim-core' ), $slug ) ];
+		}
+		$current = wp_get_object_terms( $id, Brands::TAXONOMY, [ 'fields' => 'slugs' ] );
+		$current = is_array( $current ) ? array_values( array_map( 'strval', $current ) ) : [];
+		$item    = [
+			'id'     => $id,
+			'sku'    => (string) $product->get_sku(),
+			'title'  => (string) $product->get_name(),
+			'action' => 'brand',
+			'url'    => (string) get_permalink( $id ),
+			'brand'  => (string) $term->name,
+		];
+		if ( [ (string) $term->slug ] === $current ) {
+			return [ 'action' => 'brand_same' ] + $item;
+		}
+		if ( $current && empty( $b['replace'] ) ) {
+			/* translators: %s: the brand or brands the product has */
+			return [ 'error' => $name . ': ' . sprintf( __( 'the product already has the brand %s and the entry does not say "replace".', 'gadgetim-core' ), implode( ', ', $current ) ) ];
+		}
+		update_post_meta( $id, self::META_PREV_BRAND, (string) wp_json_encode( [ 'brands' => $current, 'package' => $package, 'time' => time() ] ) );
+		$set = wp_set_object_terms( $id, [ (int) $term->term_id ], Brands::TAXONOMY, false );
+		if ( is_wp_error( $set ) ) {
+			return [ 'error' => $name . ': ' . $set->get_error_message() ];
+		}
+		clean_post_cache( $id );
+		wc_delete_product_transients( $id );
+		$item['details'] = [ sprintf( '#%d %s -> %s', $id, $current ? implode( ',', $current ) : '(none)', (string) $term->slug ) ];
+		return $item;
+	}
+
+	/**
 	 * Sets the stock of every product, or of one product (a stock[] entry).
 	 *
 	 * Simple products and variations hold stock; a variable parent, a grouped or an external
@@ -719,6 +796,7 @@ final class Drop {
 		$changed = 0;
 		$same    = 0;
 		$was_out = 0;
+		$failed  = 0;
 		self::quiet_stock_mail( true );
 		foreach ( array_map( 'intval', (array) $ids ) as $id ) {
 			$product = wc_get_product( $id );
@@ -729,28 +807,60 @@ final class Drop {
 				}
 				continue;
 			}
-			$before = [
-				'manage'   => $product->get_manage_stock(),
+			// What is stored ("edit") and what the site shows ("view") can differ when other code
+			// filters the stock; a product counts as done only when both say this quantity.
+			$before   = [
+				'manage'   => $product->get_manage_stock( 'edit' ),
+				'quantity' => $product->get_stock_quantity( 'edit' ),
+				'status'   => $product->get_stock_status( 'edit' ),
+			];
+			$shown    = [
 				'quantity' => $product->get_stock_quantity(),
 				'status'   => $product->get_stock_status(),
 			];
-			if ( true === $before['manage'] && $qty === $before['quantity'] ) {
+			$expected = self::expected_stock_status( $product, $qty );
+			if ( true === $before['manage'] && $qty === $before['quantity'] && $expected === $before['status'] && $qty === $shown['quantity'] ) {
 				++$same;
 				if ( ! $all ) {
 					$items[] = self::stock_item( $product, 'stock_same', $qty );
 				}
 				continue;
 			}
+			if ( $shown['quantity'] !== $before['quantity'] || $shown['status'] !== $before['status'] ) {
+				$before['shown'] = $shown;
+			}
 			$product->set_manage_stock( true );
 			$product->set_stock_quantity( $qty );
 			$product->update_meta_data( self::META_PREV_STOCK, (string) wp_json_encode( $before + [ 'package' => $package, 'time' => time() ] ) );
+			$thrown = null;
 			try {
 				$saved = (int) $product->save();
 			} catch ( \Throwable $e ) {
-				$saved = 0;
+				$saved  = 0;
+				$thrown = $e;
 			}
 			if ( $saved <= 0 ) {
-				$items[] = [ 'error' => $label . ': ' . __( 'WooCommerce did not save the stock.', 'gadgetim-core' ) ];
+				++$failed;
+				$items[] = [ 'error' => $label . ': ' . __( 'WooCommerce did not save the stock.', 'gadgetim-core' ) . self::throwable_note( $thrown ) ];
+				continue;
+			}
+			// Read it back from the database. On the live site (2026-11-28) 35 products that had
+			// been out of stock were saved in the same second as the others, yet still showed a
+			// stock of 0 afterwards; the package had reported nothing.
+			$stored = self::stored_stock( $id );
+			if ( $qty !== $stored['quantity'] || $expected !== $stored['status'] ) {
+				++$failed;
+				$names   = function_exists( 'wc_get_product_stock_status_options' ) ? wc_get_product_stock_status_options() : [];
+				$items[] = [
+					'error' => $label . ': ' . sprintf(
+						/* translators: 1: requested stock quantity, 2: stock status WooCommerce should store, 3: stored quantity, 4: stored stock status */
+						__( 'saved, but the database holds %3$s (%4$s) instead of %1$d (%2$s): code on this site changes the stock as it is saved.', 'gadgetim-core' ),
+						$qty,
+						(string) ( $names[ $expected ] ?? $expected ),
+						null === $stored['quantity'] ? '-' : (string) $stored['quantity'],
+						(string) ( $names[ $stored['status'] ] ?? $stored['status'] )
+					),
+				];
 				continue;
 			}
 			++$changed;
@@ -767,6 +877,11 @@ final class Drop {
 		if ( $changed > 0 ) {
 			Cache::purge_all();
 		}
+		if ( $failed > 0 ) {
+			// Name the code that runs when a product's stock is saved or read, so the next look
+			// at the site starts from the plugin that is in the way rather than from a guess.
+			$items[] = [ 'error' => __( 'Code on this site that runs when stock is saved or shown:', 'gadgetim-core' ) . ' ' . self::stock_hook_owners() ];
+		}
 
 		if ( $all ) {
 			$items[] = [
@@ -779,6 +894,7 @@ final class Drop {
 				'changed'  => $changed,
 				'same'     => $same,
 				'was_out'  => $was_out,
+				'failed'   => $failed,
 				'details'  => $details,
 			];
 		}
@@ -798,6 +914,152 @@ final class Drop {
 			'url'      => (string) get_permalink( $parent > 0 ? $parent : (int) $product->get_id() ),
 			'quantity' => $qty,
 		];
+	}
+
+	/**
+	 * The stock status WooCommerce derives from a managed quantity (WC_Product::validate_props()),
+	 * computed from the stored values so that no filter changes it.
+	 */
+	private static function expected_stock_status( WC_Product $product, int $qty ): string {
+		if ( $qty > absint( get_option( 'woocommerce_notify_no_stock_amount', 0 ) ) ) {
+			return 'instock';
+		}
+		return 'no' !== $product->get_backorders( 'edit' ) ? 'onbackorder' : 'outofstock';
+	}
+
+	/**
+	 * The stock a product has in the database right now, past every cache and filter.
+	 *
+	 * @return array{quantity:?int,status:string}
+	 */
+	private static function stored_stock( int $id ): array {
+		global $wpdb;
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key IN ( '_stock', '_stock_status' ) ORDER BY meta_id ASC", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the point is to bypass caches.
+		$meta = [];
+		foreach ( (array) $rows as $row ) {
+			$meta[ $row['meta_key'] ] ??= (string) $row['meta_value'];
+		}
+		$quantity = $meta['_stock'] ?? '';
+		return [
+			'quantity' => is_numeric( $quantity ) ? (int) wc_stock_amount( $quantity ) : null,
+			'status'   => (string) ( $meta['_stock_status'] ?? '' ),
+		];
+	}
+
+	/**
+	 * " (Class: message, in plugin x/file.php:12)" for an error a save threw, or "".
+	 */
+	private static function throwable_note( ?\Throwable $e ): string {
+		if ( ! $e instanceof \Throwable ) {
+			return '';
+		}
+		$message = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $e->getMessage() ) ) ?? '' );
+		$owner   = self::code_owner( $e->getFile() );
+		$where   = str_starts_with( $owner, 'other:' ) || str_starts_with( $owner, 'mu-plugins/' ) ? $owner : $owner . '/' . basename( $e->getFile() );
+		return sprintf( ' (%s: %s, %s:%d)', get_class( $e ), mb_substr( $message, 0, 200 ), $where, $e->getLine() );
+	}
+
+	/**
+	 * For each hook that runs while a product's stock is saved or read, the plugins (or theme)
+	 * whose callbacks are attached, WordPress, WooCommerce and this plugin left out. One line.
+	 */
+	private static function stock_hook_owners(): string {
+		global $wp_filter;
+		$hooks = [
+			'woocommerce_before_product_object_save',
+			'woocommerce_product_before_set_stock',
+			'woocommerce_product_set_stock',
+			'woocommerce_product_set_stock_status',
+			'woocommerce_product_object_updated_props',
+			'woocommerce_update_product',
+			'woocommerce_after_product_object_save',
+			'woocommerce_product_get_stock_quantity',
+			'woocommerce_product_get_stock_status',
+			'woocommerce_product_get_manage_stock',
+			'woocommerce_product_is_in_stock',
+			'update_post_metadata',
+			'updated_post_meta',
+		];
+		$skip  = [ 'wordpress', 'woocommerce', 'gadgetim-core', 'theme:gadgetim' ];
+		$parts = [];
+		foreach ( $hooks as $hook ) {
+			if ( ! isset( $wp_filter[ $hook ] ) || ! $wp_filter[ $hook ] instanceof \WP_Hook ) {
+				continue;
+			}
+			$owners = [];
+			foreach ( $wp_filter[ $hook ]->callbacks as $callbacks ) {
+				foreach ( $callbacks as $callback ) {
+					$owner = self::callback_owner( $callback['function'] ?? null );
+					if ( ! in_array( $owner, $skip, true ) ) {
+						$owners[ $owner ] = true;
+					}
+				}
+			}
+			if ( $owners ) {
+				$parts[] = $hook . ': ' . implode( ', ', array_keys( $owners ) );
+			}
+		}
+		return $parts ? implode( '; ', $parts ) : __( 'none besides WordPress, WooCommerce and Gadgetim.', 'gadgetim-core' );
+	}
+
+	/**
+	 * Which plugin, theme or part of WordPress a hook callback's code lives in.
+	 *
+	 * @param mixed $callback Callback as stored in WP_Hook.
+	 */
+	private static function callback_owner( mixed $callback ): string {
+		try {
+			if ( is_array( $callback ) && 2 === count( $callback ) ) {
+				$ref = new \ReflectionMethod( is_object( $callback[0] ) ? get_class( $callback[0] ) : (string) $callback[0], (string) $callback[1] );
+			} elseif ( is_string( $callback ) && str_contains( $callback, '::' ) ) {
+				$ref = new \ReflectionMethod( $callback );
+			} elseif ( $callback instanceof \Closure || ( is_string( $callback ) && function_exists( $callback ) ) ) {
+				$ref = new \ReflectionFunction( $callback );
+			} elseif ( is_object( $callback ) && method_exists( $callback, '__invoke' ) ) {
+				$ref = new \ReflectionMethod( $callback, '__invoke' );
+			} else {
+				return 'unknown';
+			}
+		} catch ( \ReflectionException $e ) {
+			return 'unknown';
+		}
+		$file = $ref->getFileName();
+		return is_string( $file ) ? self::code_owner( $file ) : 'php';
+	}
+
+	/**
+	 * "plugin-folder", "mu-plugins/file.php", "theme:folder", "wordpress" or "other:folder/file.php"
+	 * for a PHP file.
+	 */
+	private static function code_owner( string $file ): string {
+		$file = wp_normalize_path( $file );
+		// This plugin and the active theme by their real folders too: on a copy where they are
+		// linked in from elsewhere, PHP reports the target path.
+		$own   = wp_normalize_path( dirname( __DIR__, 2 ) ) . '/';
+		$theme = realpath( get_template_directory() );
+		if ( str_starts_with( $file, $own ) ) {
+			return 'gadgetim-core';
+		}
+		if ( is_string( $theme ) && str_starts_with( $file, wp_normalize_path( $theme ) . '/' ) ) {
+			return 'theme:' . get_template();
+		}
+		foreach (
+			[
+				wp_normalize_path( WP_PLUGIN_DIR ) . '/'   => '',
+				wp_normalize_path( WPMU_PLUGIN_DIR ) . '/' => 'mu-plugins/',
+				wp_normalize_path( get_theme_root() ) . '/' => 'theme:',
+			] as $root => $prefix
+		) {
+			if ( str_starts_with( $file, $root ) ) {
+				$rest = substr( $file, strlen( $root ) );
+				return $prefix . ( 'mu-plugins/' === $prefix ? $rest : strtok( $rest, '/' ) );
+			}
+		}
+		$abs = wp_normalize_path( ABSPATH );
+		if ( str_starts_with( $file, $abs . 'wp-includes/' ) || str_starts_with( $file, $abs . 'wp-admin/' ) ) {
+			return 'wordpress';
+		}
+		return 'other:' . basename( dirname( $file ) ) . '/' . basename( $file );
 	}
 
 	/** Hooks the stock-change check was taken off while a package sets stock (hook => priority). */
@@ -1212,7 +1474,8 @@ final class Drop {
 			$lines[] = '  ' . $i['action'] . ' #' . $i['id'] . ( '' !== $sku ? ' ' . $sku : '' )
 				. ( isset( $i['files'] ) ? ' files=' . (int) $i['files'] : '' )
 				. ( isset( $i['quantity'] ) ? ' quantity=' . (int) $i['quantity'] : '' )
-				. ( isset( $i['changed'] ) ? ' changed=' . (int) $i['changed'] . ' same=' . (int) ( $i['same'] ?? 0 ) . ' was_out=' . (int) ( $i['was_out'] ?? 0 ) : '' )
+				. ( isset( $i['changed'] ) ? ' changed=' . (int) $i['changed'] . ' same=' . (int) ( $i['same'] ?? 0 ) . ' was_out=' . (int) ( $i['was_out'] ?? 0 ) . ' failed=' . (int) ( $i['failed'] ?? 0 ) : '' )
+				. ( isset( $i['brand'] ) ? ' brand=' . $i['brand'] : '' )
 				. ' ' . $i['url'];
 			foreach ( (array) ( $i['details'] ?? [] ) as $detail ) {
 				$lines[] = '    ' . $detail;
@@ -1238,7 +1501,10 @@ final class Drop {
 				/* translators: %d: stock quantity */
 				'stock_same' => sprintf( __( 'unchanged: the stock was already %d', 'gadgetim-core' ), (int) ( $i['quantity'] ?? 0 ) ),
 				/* translators: 1: stock quantity, 2: number of products changed, 3: how many of them were out of stock, 4: products that already had this stock */
-				default      => sprintf( __( 'stock set to %1$d for %2$d products, %3$d of which were out of stock; %4$d already had this stock', 'gadgetim-core' ), (int) ( $i['quantity'] ?? 0 ), (int) ( $i['changed'] ?? 0 ), (int) ( $i['was_out'] ?? 0 ), (int) ( $i['same'] ?? 0 ) ),
+				default      => (int) ( $i['failed'] ?? 0 ) > 0
+					/* translators: 1: stock quantity, 2: number of products changed, 3: how many of them were out of stock, 4: products that already had this stock, 5: products whose stock could not be set */
+					? sprintf( __( 'stock set to %1$d for %2$d products, %3$d of which were out of stock; %4$d already had this stock; %5$d could not be changed (reasons below)', 'gadgetim-core' ), (int) ( $i['quantity'] ?? 0 ), (int) ( $i['changed'] ?? 0 ), (int) ( $i['was_out'] ?? 0 ), (int) ( $i['same'] ?? 0 ), (int) $i['failed'] )
+					: sprintf( __( 'stock set to %1$d for %2$d products, %3$d of which were out of stock; %4$d already had this stock', 'gadgetim-core' ), (int) ( $i['quantity'] ?? 0 ), (int) ( $i['changed'] ?? 0 ), (int) ( $i['was_out'] ?? 0 ), (int) ( $i['same'] ?? 0 ) ),
 			};
 			return str_starts_with( get_user_locale(), 'fa' ) ? Digits::for_lang( $label, 'fa', false ) : $label;
 		}
@@ -1251,6 +1517,10 @@ final class Drop {
 			'present'      => __( 'nothing to put back: the files are in place', 'gadgetim-core' ),
 			'kept_text'    => __( 'kept: the page exists and the package does not replace it', 'gadgetim-core' ),
 			'term'         => __( 'introduction text added', 'gadgetim-core' ),
+			/* translators: %s: brand name */
+			'brand'        => sprintf( __( 'brand set to %s', 'gadgetim-core' ), (string) ( $i['brand'] ?? '' ) ),
+			/* translators: %s: brand name */
+			'brand_same'   => sprintf( __( 'unchanged: the brand was already %s', 'gadgetim-core' ), (string) ( $i['brand'] ?? '' ) ),
 			'term_kept'    => __( 'kept: the category already has a text', 'gadgetim-core' ),
 			/* translators: 1: old version, 2: new version */
 			'code_updated' => sprintf( __( 'updated from %1$s to %2$s', 'gadgetim-core' ), (string) ( $i['from'] ?? '' ), (string) ( $i['to'] ?? '' ) ),

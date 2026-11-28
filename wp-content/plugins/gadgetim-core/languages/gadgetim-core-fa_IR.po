@@ -3422,3 +3422,53 @@ msgstr "بدون تغییر: موجودی از قبل %d بود"
 #, php-format
 msgid "stock set to %1$d for %2$d products, %3$d of which were out of stock; %4$d already had this stock"
 msgstr "موجودی %2$d کالا روی %1$d گذاشته شد که %3$d تایشان ناموجود بودند؛ %4$d کالا از قبل همین موجودی را داشتند"
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "saved, but the database holds %3$s (%4$s) instead of %1$d (%2$s): code on this site changes the stock as it is saved."
+msgstr "ذخیره شد، ولی در پایگاه داده %3$s (%4$s) ثبت است، نه %1$d (%2$s): کدی در این سایت موجودی را هنگام ذخیره عوض می‌کند."
+
+#: includes/Import/Drop.php
+msgid "Code on this site that runs when stock is saved or shown:"
+msgstr "کدهایی از این سایت که هنگام ذخیره یا نمایش موجودی اجرا می‌شوند:"
+
+#: includes/Import/Drop.php
+msgid "none besides WordPress, WooCommerce and Gadgetim."
+msgstr "هیچ، جز وردپرس، ووکامرس و گجتیم."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "stock set to %1$d for %2$d products, %3$d of which were out of stock; %4$d already had this stock; %5$d could not be changed (reasons below)"
+msgstr "موجودی %2$d کالا روی %1$d گذاشته شد که %3$d تایشان ناموجود بودند؛ %4$d کالا از قبل همین موجودی را داشتند؛ موجودی %5$d کالا عوض نشد (دلیلش در خط‌های پایین آمده است)"
+
+#: includes/Import/Drop.php
+msgid "a brand entry needs the slug of the brand in \"brand\"."
+msgstr "ردیف برند باید نامک برند را در \"brand\" داشته باشد."
+
+#: includes/Import/Drop.php
+msgid "no product has this ID or SKU on this site."
+msgstr "هیچ کالایی با این شناسه یا SKU در این سایت نیست."
+
+#: includes/Import/Drop.php
+msgid "the product at this ID on this site is a different one; nothing was changed."
+msgstr "کالای این شناسه در این سایت کالای دیگری است؛ چیزی عوض نشد."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "no brand \"%s\" on this site."
+msgstr "برندی با نامک «%s» در این سایت نیست."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "the product already has the brand %s and the entry does not say \"replace\"."
+msgstr "این کالا از قبل برند %s را دارد و ردیف بسته \"replace\" ندارد."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "brand set to %s"
+msgstr "برند روی %s گذاشته شد"
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "unchanged: the brand was already %s"
+msgstr "بدون تغییر: برند از قبل %s بود"

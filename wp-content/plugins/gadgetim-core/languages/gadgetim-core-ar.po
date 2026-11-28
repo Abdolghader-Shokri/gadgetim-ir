@@ -3450,3 +3450,53 @@ msgstr "بلا تغيير: كان المخزون %d من قبل"
 #, php-format
 msgid "stock set to %1$d for %2$d products, %3$d of which were out of stock; %4$d already had this stock"
 msgstr "تم ضبط مخزون %2$d منتجًا على %1$d، منها %3$d كانت غير متوفرة؛ و%4$d منتجًا كان لديها هذا المخزون من قبل"
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "saved, but the database holds %3$s (%4$s) instead of %1$d (%2$s): code on this site changes the stock as it is saved."
+msgstr "تم الحفظ، لكن قاعدة البيانات تحمل %3$s (%4$s) بدلاً من %1$d (%2$s): هناك شيفرة في هذا الموقع تغيّر المخزون أثناء الحفظ."
+
+#: includes/Import/Drop.php
+msgid "Code on this site that runs when stock is saved or shown:"
+msgstr "الشيفرة في هذا الموقع التي تعمل عند حفظ المخزون أو عرضه:"
+
+#: includes/Import/Drop.php
+msgid "none besides WordPress, WooCommerce and Gadgetim."
+msgstr "لا شيء سوى ووردبريس وووكومرس وGadgetim."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "stock set to %1$d for %2$d products, %3$d of which were out of stock; %4$d already had this stock; %5$d could not be changed (reasons below)"
+msgstr "تم ضبط مخزون %2$d منتجًا على %1$d، منها %3$d كانت غير متوفرة؛ و%4$d منتجًا كان لديها هذا المخزون من قبل؛ وتعذّر تغيير مخزون %5$d منتجًا (الأسباب أدناه)"
+
+#: includes/Import/Drop.php
+msgid "a brand entry needs the slug of the brand in \"brand\"."
+msgstr "يحتاج سطر العلامة التجارية إلى الاسم المختصر للعلامة في \"brand\"."
+
+#: includes/Import/Drop.php
+msgid "no product has this ID or SKU on this site."
+msgstr "لا يوجد منتج بهذا المعرّف أو الرمز SKU في هذا الموقع."
+
+#: includes/Import/Drop.php
+msgid "the product at this ID on this site is a different one; nothing was changed."
+msgstr "المنتج الذي يحمل هذا المعرّف في هذا الموقع منتج آخر؛ لم يتغيّر شيء."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "no brand \"%s\" on this site."
+msgstr "لا توجد علامة تجارية \"%s\" في هذا الموقع."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "the product already has the brand %s and the entry does not say \"replace\"."
+msgstr "لدى المنتج العلامة التجارية %s من قبل، والسطر لا يتضمن \"replace\"."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "brand set to %s"
+msgstr "تم ضبط العلامة التجارية على %s"
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "unchanged: the brand was already %s"
+msgstr "بلا تغيير: كانت العلامة التجارية %s من قبل"
