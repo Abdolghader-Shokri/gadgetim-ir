@@ -20,11 +20,15 @@ Before creating a page, search this file and the site's page list; if a page alr
 
 | Keyword (main) | Intent | URL | Type | Date | Status | Notes |
 |---|---|---|---|---|---|---|
-| کلاس کارت حافظه (+ تفاوت کارت حافظه اکستریم با اولترا) | informational / comparison | /کلاس-کارت-حافظه/ | guide (Local #6529, menu_order 11) | 2026-11-27 | new | SD Association classes (C, U, V, A1/A2, SDHC/SDXC), SanDisk Ultra vs Extreme table with official figures, the shop's 6 microSD cards; the shop sells no Endurance card; SanDisk warranty may refuse cards not imported through its channels |
-| راهنمای خرید فلش مموری (+ تفاوت usb 2 و 3، فایل بالای ۴ گیگ، فلش ضبط ماشین، اتصال فلش به گوشی) | commercial investigation | /راهنمای-خرید-فلش-مموری/ | guide (Local #6533, menu_order 12) | 2026-11-27 | new | the flash category /product-category/لوازم-جانبی-کامپیوتر/فلش-مموری/ stays the «خرید فلش مموری» page and links here; OTG only as far as a flash buyer needs it |
-| رابط OTG (+ تایپ سی، برای آیفون، سامسونگ) | transactional | /product-category/رابط-otg/ | category text | 2026-11-27 | improve | the text was empty; the Koranco Lightning adapter's box speed is quoted only as the maker's claim |
-| سن دیسک (+ ۶۴ گیگ، ۱۲۸ گیگ، اکستریم پرو) | transactional (brand) | /برند/sandisk/ | brand text | 2026-11-27 | improve | the text was empty; the shop sells Extreme, not Extreme PRO |
-| کورانکو / Koranco | transactional (brand) | /برند/koranco/ | brand text | 2026-11-27 | improve | the text was empty; Google shows no Persian searches for the brand name, the text is for shoppers and links 11 unlinked Koranco products; spelling «کورانکو» as in the product titles |
+| انکر / هندزفری انکر (+ r50i، r50i nc، r60i nc، لیبرتی ۴ پرو، ساندکور) | transactional + comparison | /برند/anker/ | brand text | 2026-11-28 | improve | the text was empty; 4 Soundcore models with official figures. «R50i NC» is officially "P30i/R50i NC" (A3959) and «R50i» is "P20i/R50i/P25i" (A3949). Anker's 18-month warranty covers authorised resellers only; anker.com/verify code check |
+| اسپیکر جی بی ال اصل / جی بی ال (+ jbl clip 5، go 5، هدفون جی بی ال) | transactional (brand) | /برند/jbl/ | brand text | 2026-11-28 | improve | the text was empty; GO 5, Clip 5, Xtreme 4 and Tune 730BT. JBL is HARMAN (a Samsung subsidiary since 2017); the warranty covers authorised dealers only; country of origin only as JBL India lists it (CN, VN) |
+| میکروفون یقه ای (+ بی سیم، برای گوشی، دوتایی) | transactional | /product-category/گجت-های-صوتی-وتصویری/تجهیزات-استودیو/میکروفون/ | category text | 2026-11-28 | improve | the text was empty; Porodo 2-user, Porodo MOVO, Green Lion GM-95X |
+| شارژر فندکی چند وات خوبه (+ شارژر فندکی فست شارژ) | informational inside a transactional page | /product-category/شارژر-فندکی/ | category text | 2026-11-28 | improve | the SERP for «چند وات خوبه» is articles only. The category gets a «چند وات» section from official Samsung and Apple figures and keeps «خرید شارژر فندکی» |
+| کلاس کارت حافظه (+ تفاوت کارت حافظه اکستریم با اولترا) | informational / comparison | /کلاس-کارت-حافظه/ | guide (Local #6529, menu_order 11) | 2026-11-27 | published | SD Association classes (C, U, V, A1/A2, SDHC/SDXC), SanDisk Ultra vs Extreme table with official figures, the shop's 6 microSD cards; the shop sells no Endurance card; SanDisk warranty may refuse cards not imported through its channels |
+| راهنمای خرید فلش مموری (+ تفاوت usb 2 و 3، فایل بالای ۴ گیگ، فلش ضبط ماشین، اتصال فلش به گوشی) | commercial investigation | /راهنمای-خرید-فلش-مموری/ | guide (Local #6533, menu_order 12) | 2026-11-27 | published | the flash category /product-category/لوازم-جانبی-کامپیوتر/فلش-مموری/ stays the «خرید فلش مموری» page and links here; OTG only as far as a flash buyer needs it |
+| رابط OTG (+ تایپ سی، برای آیفون، سامسونگ) | transactional | /product-category/رابط-otg/ | category text | 2026-11-27 | published | the text was empty; the Koranco Lightning adapter's box speed is quoted only as the maker's claim |
+| سن دیسک (+ ۶۴ گیگ، ۱۲۸ گیگ، اکستریم پرو) | transactional (brand) | /برند/sandisk/ | brand text | 2026-11-27 | published | the text was empty; the shop sells Extreme, not Extreme PRO |
+| کورانکو / Koranco | transactional (brand) | /برند/koranco/ | brand text | 2026-11-27 | published | the text was empty; Google shows no Persian searches for the brand name, the text is for shoppers and links 11 unlinked Koranco products; spelling «کورانکو» as in the product titles |
 | تشخیص شارژر اصل سامسونگ | informational | /تشخیص-شارژر-اصل-سامسونگ/ | guide (live #6463; Local #6518) | 2026-11-26 | published | spoke of /تشخیص-لوازم-جانبی-اصل/; Samsung 25 W and 45 W only (EP-T2510, EP-T4511), cable, serial, «ساخت ویتنام» |
 | تبدیل سه به دو / تبدیل ۳ به ۲ | transactional | /product-category/تبدیل-3-به-2/ | category text | 2026-11-26 | published | the text was empty; a guide would miss the intent |
 | شارژر ۴۵ وات سامسونگ | transactional | /product/شارژر-45-وات-سامسونگ-ep-t4511-با-کابل/ | product (mahsool 22) | 2026-11-26 | published | internal links only; the out-of-stock duplicate #675 gets no contextual links |
@@ -33,7 +37,7 @@ Before creating a page, search this file and the site's page list; if a page alr
 | پمپ باد شارژی یا فندکی؛ راهنمای خرید پمپ باد | informational / comparison | /راهنمای-خرید-پمپ-باد/ | guide (live #6423) | 2026-11-22 | published | «پمپ باد شارژی» itself is the category /product-category/پمپ-باد/ |
 | کادو تولد | commercial (gift ideas) | /کادو-تولد/ | guide (live #6421) | 2026-11-22 | published | |
 | هدیه شب یلدا | commercial (gift ideas) | /هدیه-شب-یلدا/ | guide (live #6417) | 2026-11-20 | published | |
-| هدیه روز پدر | commercial (gift ideas) | /هدیه-روز-پدر/ | guide (live #6415) | 2026-11-20 | improve (2026-11-27) | 2026-11-27: + Porodo PD-HSM20 stand, Green Lion GM-95X and Porodo Movo lavalier mics, Porodo camping chair/table, Green Lion Campflame stove, Jet Lighter X (3 photos, 6 table rows). Source of truth from now on: the Local database. The seat-belt silencers are never suggested (they silence the seat-belt reminder) |
+| هدیه روز پدر | commercial (gift ideas) | /هدیه-روز-پدر/ | guide (live #6415) | 2026-11-20 | published (improved 2026-11-27) | 2026-11-27: + Porodo PD-HSM20 stand, Green Lion GM-95X and Porodo Movo lavalier mics, Porodo camping chair/table, Green Lion Campflame stove, Jet Lighter X (3 photos, 6 table rows). Source of truth from now on: the Local database. The seat-belt silencers are never suggested (they silence the seat-belt reminder) |
 | تشخیص لوازم جانبی اصل | informational | /تشخیص-لوازم-جانبی-اصل/ | guide (live #6413) | 2026-11-20 | published | general hub: power bank, charger, cable, earbuds, flash |
 | شارژر فست چیست | informational | /شارژر-فست-چیست/ | guide (live #6411) | 2026-11-20 | published | fast-charging standards; not authenticity |
 | راهنمای خرید پاوربانک | commercial investigation | /راهنمای-خرید-پاوربانک/ | guide (live #6409) | 2026-11-20 | published | |
@@ -52,6 +56,68 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
 
+### 2026-11-28 (third run)
+
+Inputs:
+- Still no Search Console export (need #5).
+- Demand comes from the keyword bank (114 phrases with «انکر», 46 with JBL/«جی بی ال»), Google's live autocomplete (fa/IR) and the live results page (hl=fa, gl=ir), all read today.
+- A `site:gadgetim.ir` sample shows Google has indexed at least: the power-bank, Father's Day and fast-charger guides, the Porodo and Green Lion brand pages, and several en/ar brand pages.
+
+| Keyword | Intent (Google, 11-28) | Decision | URL | Status |
+|---|---|---|---|---|
+| انکر (+ r50i، r50i nc، r60i nc، لیبرتی ۴ پرو، r50i nc اصل، ساندکور) | transactional + comparison: product pages (digikala, technolife, irananker.com, torob, snappshop), a comparison article «مقایسه انکر R50i با R50i NC», reviews (zoomit, aparat) | **improve** the brand page, which had no text; comparison table of the four models with official figures | /برند/anker/ | improve |
+| اسپیکر جی بی ال اصل (+ اسپیکر jbl، jbl clip 5، jbl go 5، هدفون جی بی ال) | transactional: shops' brand and category pages (digikala, torob, hilatel, technolife, snappshop, sedastore, tehranspeaker) | **improve** the brand page, which had no text | /برند/jbl/ | improve |
+| میکروفون یقه ای (+ بی سیم، برای گوشی، دوتایی، گرین لاین، پرودو) | transactional: category pages (sedastore, digikala, torob, technolife, hpkala) and one buying list (noornegar) | **improve** the mic category, which had no text | /product-category/گجت-های-صوتی-وتصویری/تجهیزات-استودیو/میکروفون/ | improve |
+| شارژر فندکی چند وات خوبه (+ چند وات است، فست شارژ چند وات است) | informational: articles only (kianbattery, unitel, digikala mag, mobo.news, technosun). A category page will not take the head query | **improve** the car-charger category with a «چند وات» section from Samsung's and Apple's official figures; no separate guide, since the shop has only two car chargers | /product-category/شارژر-فندکی/ | improve |
+
+Also on 11-28:
+- 47 stale stock remarks («فعلاً ناموجود»، «فقط … موجود است») were rewritten in 13 texts: guides 6427, 6429, 6431, 6433, 6435, 6467 and 6468, and terms 72, 73, 126, 132, 138 and 139.
+  - After the owner set every product to 2, they were false. On live, JBL Clip 5 was already in stock while the speaker guide said otherwise.
+  - From now on, texts do not state stock.
+- Bidi fixes: 42 places where a Latin token stood right before a Persian number were rewritten in 15 texts (8 guides, 7 term texts).
+  - They were the 13 texts above, plus guides 6441, 6442 and 6466 and terms 108, 110, 60, 63, 74 and 96.
+  - The browser showed the number first in those places.
+  - `bidi-scan.cjs` now drops every inline tag, so `<strong>` no longer hides a case.
+  - After the fix, every page and term text scans clean. 6 cases remain in 3 product texts (Local #6388, #6393, #6486).
+- Claims not backed by an official source were corrected (9 edits in 6 guides; the research is in `<scratchpad>/seo1128/facts-research-*.md`):
+  - «گواهی Hi-Res Audio Wireless» (Liberty 4 Pro) became «صدای Hi-Res که سازنده اعلام کرده» in 6429, 6437, 6442 and 6466;
+  - 6431: the GO 5 «۱۰۰ هرتز» sentence was dropped, and the Xtreme 4 PD adapter is now «فقط در برخی نسخه‌های منطقه‌ای»;
+  - 6429: Liberty 4 Pro IPX5 (UK page) vs IP55 (user guide), and R50i NC «۷ ساعت با ANC» attributed to the user guide;
+  - 6441: «در فضای باز» dropped from the GM-95X range.
+  - The authenticity guide 6437 (live 6413) joined the package for this.
+- Brands set for #613 (jbl), #738 (anker) and #840 (porodo), through brands[] (1.8.0).
+- Links:
+  - /راهنمای-خرید-هندزفری-بلوتوثی/ → /برند/anker/;
+  - /راهنمای-خرید-اسپیکر-بلوتوثی/ → /برند/jbl/;
+  - category 72 → the mic category.
+
+Delivery: `release/deploy/gadgetim-update-1.8.0-2026-11-28.zip`. It carries:
+- plugin and theme 1.8.0 (stock read-back, brands[]);
+- `content-2026-11-28.zip`:
+  - 11 pages replaced: live 6403, 6405, 6407, 6409, 6411, 6413, 6415, 6417, 6421, 6423 and 6425;
+  - 16 term texts: 3 new (111, 117, 129) and 13 replaced (72, 73, 82, 126, 132, 138, 139, 108, 110, 60, 63, 74, 96);
+  - 3 brands;
+- `stock-2026-11-28.zip`: all products to 2; only those not at 2 are saved.
+
+Everything is Persian only.
+
+Tested on a scratch copy at 1.7.0. The end state equaled Local: pages, terms, stock 131 × 2 and the brands.
+
+Report: `ops/DAILY_REPORT_2026-11-28.md`. Client report #32 (E0209–E0219).
+
+Source of truth: the Local database, for every text edited today.
+
+Planned for later runs:
+- Product-text corrections that need a "replace one sentence of a product text" list. These are mismatches with the makers' official pages:
+  - Liberty 4 Pro #773: charge times, weight, Hi-Res Wireless;
+  - GO 5 #534: frequency range;
+  - Clip 5 #582: subtitle «Air Touch»;
+  - Tune 730BT #421: «چند دستگاه»;
+  - R50i #738: «BassUp»;
+  - Xtreme 4 #613: PD adapter;
+  - #434: «Memory Zone».
+- «otg چیست» (only with new value).
+
 ### 2026-11-27 (second run)
 
 Inputs:
@@ -61,10 +127,10 @@ Inputs:
 
 | Keyword | Intent (Google, 11-27) | Decision | URL | Status |
 |---|---|---|---|---|
-| کلاس کارت حافظه (+ چیست، کلاس ۱۰، u3 و u1، a1 و a2، sdhc و sdxc، مناسب دوربین ثبت وقایع / گوشی) | informational: explainers and buying guides only (datismart, technosun, digikala, sfiord, pixel.ir) | **new** guide | /کلاس-کارت-حافظه/ | new |
-| تفاوت کارت حافظه اکستریم با اولترا | comparison: mixed and dated results, no Persian page with SanDisk's official figures | **section + table** in the same guide (a separate page would cannibalise it) | /کلاس-کارت-حافظه/ | new |
-| راهنمای خرید فلش مموری (+ تفاوت usb 2 و 3، انتقال فایل بالای ۴ گیگ، فلش روی ضبط ماشین نمیخونه، فرمت فلش، اتصال فلش به گوشی، تست فلش) | buying guides (zoomit, digikala mag, technolife, mobonews) plus Aparat videos; mostly model lists | **new** guide; the flash category keeps «خرید فلش مموری» and links to it | /راهنمای-خرید-فلش-مموری/ | new |
-| رابط OTG (+ تایپ سی، برای آیفون، سامسونگ) | transactional: category and product pages | **improve** the category, which had no text | /product-category/رابط-otg/ | improve |
+| کلاس کارت حافظه (+ چیست، کلاس ۱۰، u3 و u1، a1 و a2، sdhc و sdxc، مناسب دوربین ثبت وقایع / گوشی) | informational: explainers and buying guides only (datismart, technosun, digikala, sfiord, pixel.ir) | **new** guide | /کلاس-کارت-حافظه/ | published |
+| تفاوت کارت حافظه اکستریم با اولترا | comparison: mixed and dated results, no Persian page with SanDisk's official figures | **section + table** in the same guide (a separate page would cannibalise it) | /کلاس-کارت-حافظه/ | published |
+| راهنمای خرید فلش مموری (+ تفاوت usb 2 و 3، انتقال فایل بالای ۴ گیگ، فلش روی ضبط ماشین نمیخونه، فرمت فلش، اتصال فلش به گوشی، تست فلش) | buying guides (zoomit, digikala mag, technolife, mobonews) plus Aparat videos; mostly model lists | **new** guide; the flash category keeps «خرید فلش مموری» and links to it | /راهنمای-خرید-فلش-مموری/ | published |
+| رابط OTG (+ تایپ سی، برای آیفون، سامسونگ) | transactional: category and product pages | **improve** the category, which had no text | /product-category/رابط-otg/ | published |
 
 Also on 11-27:
 - Brand texts written where there were none: /برند/sandisk/ and /برند/koranco/.
@@ -88,6 +154,13 @@ Delivery: `release/deploy/gadgetim-update-1.7.0-2026-11-27.zip`. It carries the 
 - Persian only.
 
 Report: `ops/DAILY_REPORT_2026-11-27.md`.
+
+Live: the owner uploaded the package, and the site imported it on 2026-11-28 at 17:28 UTC. Read-only checks on 2026-11-28, one request every 5.5 s:
+- the theme is 1.7.0;
+- /کلاس-کارت-حافظه/ and /راهنمای-خرید-فلش-مموری/ both answer 200. Each has one h1, a canonical to itself, Article + FAQPage + BreadcrumbList markup, and is listed in wp-sitemap-posts-page-1.xml;
+- /هدیه-روز-پدر/ shows all six new products;
+- the OTG, SanDisk and Koranco texts are live with FAQ markup;
+- stock: 96 products are at 2, but the 35 that had been out of stock still show 0 and "out of stock". The lookup filter of the Store API agrees. All 131 products were saved at 17:28:37–38 UTC and the dashboard reported no error. The plugin and theme 1.8.0 read every product back, report the plugin in the way, and the 2026-11-28 package tries those 35 again.
 
 Source of truth: the Local database, also for /هدیه-روز-پدر/ and /راهنمای-خرید-اسپیکر-بلوتوثی/ from 11-27. Never republish them from the old `page.cjs` files.
 
