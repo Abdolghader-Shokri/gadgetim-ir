@@ -3045,3 +3045,53 @@ msgstr ""
 #, php-format
 msgid "stock set to %1$d for %2$d products, %3$d of which were out of stock; %4$d already had this stock"
 msgstr ""
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "saved, but the database holds %3$s (%4$s) instead of %1$d (%2$s): code on this site changes the stock as it is saved."
+msgstr ""
+
+#: includes/Import/Drop.php
+msgid "Code on this site that runs when stock is saved or shown:"
+msgstr ""
+
+#: includes/Import/Drop.php
+msgid "none besides WordPress, WooCommerce and Gadgetim."
+msgstr ""
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "stock set to %1$d for %2$d products, %3$d of which were out of stock; %4$d already had this stock; %5$d could not be changed (reasons below)"
+msgstr ""
+
+#: includes/Import/Drop.php
+msgid "a brand entry needs the slug of the brand in \"brand\"."
+msgstr ""
+
+#: includes/Import/Drop.php
+msgid "no product has this ID or SKU on this site."
+msgstr ""
+
+#: includes/Import/Drop.php
+msgid "the product at this ID on this site is a different one; nothing was changed."
+msgstr ""
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "no brand \"%s\" on this site."
+msgstr ""
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "the product already has the brand %s and the entry does not say \"replace\"."
+msgstr ""
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "brand set to %s"
+msgstr ""
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "unchanged: the brand was already %s"
+msgstr ""

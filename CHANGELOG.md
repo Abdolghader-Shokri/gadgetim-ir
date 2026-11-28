@@ -7,6 +7,28 @@ Every delivery of the plugin and the theme to the live site is a numbered releas
 
 The release steps are in the README, under "Release". The newest release comes first.
 
+## 1.8.0 — 2026-11-28
+
+A stock package now checks its own work, and a package can give a product its brand.
+
+**Stock read back (fix).** On the live site the 1.7.0 package set 96 products to 2, but the 35 that had been out of stock kept a stock of 0. All 131 had been saved in the same second, and the dashboard showed no error. Read from outside: the Store API and the product pages show them out of stock, and the stock lookup table says out of stock too. The cause is on the live site and cannot be seen from outside; the live site has a plugin that Local does not have.
+- After each save the package reads `_stock` and `_stock_status` straight from the database. It compares them with the quantity it set and with the status WooCommerce derives from that quantity, computed from the stored values so that no filter changes it.
+- A product that does not match is not counted as changed. Its line says what the database holds instead. A save that throws names the error, its message and the plugin file it came from.
+- When any product fails, one more line lists the plugins hooked into saving or showing stock, by folder (`woocommerce_product_before_set_stock`, `woocommerce_product_set_stock_status`, `woocommerce_product_get_stock_quantity` and the other stock hooks). WordPress, WooCommerce and Gadgetim are left out.
+- "Already at this quantity" now needs the stored and the shown stock to agree, so a product that a filter shows differently is tried again, not skipped.
+- The "all products" line adds how many could not be changed.
+
+**Brands through a package (new).** New manifest list `brands[]`, for example `{ "id": 613, "brand": "jbl" }`. It gives a product that has no brand the brand with that slug, and changes nothing else: the price, the texts and the product's date stay. Three products had no brand, so the product markup Google reads had none and their brand pages did not list them: JBL Xtreme 4, Soundcore R50i and the Porodo HS30 stand.
+- A product that already has another brand keeps it unless the entry says `"replace": true`.
+- `tools/build-content-drop.php` adds the product's slug to each entry, and the live site refuses the entry if another product has that ID.
+- What the product had is kept in its `_gtm_drop_prev_brand` meta.
+- `tools/build-update-bundle.php` carries `brands` lists.
+
+Tested on Local inside a database transaction that was rolled back. 24 checks passed:
+- brands: set, unchanged on a second run, refused for a wrong slug, an unknown brand or an unknown product, a brand kept without "replace" and swapped with it, and the price and the date unchanged;
+- stock: the plain case; a hook that throws for one product (named with its file); a filter that shows 0, so WooCommerce stores "out of stock" (caught and named); code that puts the old stock back after the save (caught);
+- a retry saves only the products left behind.
+
 ## 1.7.0 — 2026-11-27
 
 Stock through a package (owner, 2026-11-27: «همه محصولات رو موجودیشون رو به 2 تا تغییر بدی»). A drop package can now change the stock of products and nothing else; until now only the products list could, and it rewrites every field of a product.

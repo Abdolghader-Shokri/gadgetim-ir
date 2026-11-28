@@ -26,6 +26,9 @@
  *   (owner, 2026-11-27: every product to a stock of 2), or { "sku": "…", "quantity": N } for one
  *   product. The live site changes only the stock: texts, prices and categories stay. A list may
  *   hold stock alone.
+ * - brands: Local product IDs and the brand each gets, for example [ { "id": 613, "brand": "jbl" } ]
+ *   (SEO run, 2026-11-28). The product's slug travels with the entry as a guard, so the live site
+ *   refuses a different product at that ID; "replace": true swaps a brand the product has.
  */
 
 declare( strict_types=1 );
@@ -42,7 +45,7 @@ if ( 2 !== count( $args ) ) {
 }
 [ $out, $list ] = $args;
 $want = json_decode( (string) file_get_contents( $list ), true );
-if ( ! is_array( $want ) || ( empty( $want['posts'] ) && empty( $want['terms'] ) && empty( $want['stock'] ) ) ) {
+if ( ! is_array( $want ) || ( empty( $want['posts'] ) && empty( $want['terms'] ) && empty( $want['stock'] ) && empty( $want['brands'] ) ) ) {
 	fwrite( STDERR, "bad list: $list\n" );
 	exit( 1 );
 }
@@ -176,6 +179,31 @@ foreach ( (array) ( $want['stock'] ?? [] ) as $n => $row ) {
 	$stock[] = $row;
 }
 
+$brands = [];
+foreach ( (array) ( $want['brands'] ?? [] ) as $n => $row ) {
+	$id      = is_array( $row ) ? (int) ( $row['id'] ?? 0 ) : 0;
+	$product = $id > 0 ? wc_get_product( $id ) : null;
+	$slug    = is_array( $row ) ? sanitize_title( (string) ( $row['brand'] ?? '' ) ) : '';
+	$term    = '' !== $slug ? get_term_by( 'slug', $slug, Gadgetim\Core\Catalog\Brands::TAXONOMY ) : null;
+	if ( ! $product instanceof WC_Product || $product->is_type( 'variation' ) || 'publish' !== $product->get_status() ) {
+		$problems[] = "brands[$n]: #$id is not a published product";
+		continue;
+	}
+	if ( ! $term instanceof WP_Term ) {
+		$problems[] = "brands[$n]: no brand with the slug \"$slug\"";
+		continue;
+	}
+	$entry = [
+		'id'    => $id,
+		'slug'  => rawurldecode( (string) $product->get_slug( 'edit' ) ),
+		'brand' => (string) $term->slug,
+	];
+	if ( ! empty( $row['replace'] ) ) {
+		$entry['replace'] = true;
+	}
+	$brands[] = $entry;
+}
+
 if ( $problems ) {
 	fwrite( STDERR, implode( "\n", $problems ) . "\n" );
 	exit( 1 );
@@ -194,6 +222,7 @@ $manifest = array_filter(
 		'posts'   => $posts,
 		'terms'   => $terms,
 		'stock'   => $stock,
+		'brands'  => $brands,
 	]
 );
 $zip->addFromString( 'manifest.json', (string) wp_json_encode( $manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT ) );
@@ -201,4 +230,4 @@ foreach ( $files as $name => $src ) {
 	$zip->addFile( $src, $name );
 }
 $zip->close();
-printf( "%s: %d page(s), %d term text(s), %d image(s), %d stock entr(ies)\n", $out, count( $posts ), count( $terms ), count( $files ), count( $stock ) );
+printf( "%s: %d page(s), %d term text(s), %d image(s), %d stock entr(ies), %d brand(s)\n", $out, count( $posts ), count( $terms ), count( $files ), count( $stock ), count( $brands ) );
