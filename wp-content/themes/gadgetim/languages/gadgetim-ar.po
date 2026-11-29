@@ -3610,3 +3610,7 @@ msgstr "تتبّع طردك بهذا الرقم على موقع %s أو تطبي
 #: inc/commerce.php:614
 msgid "Parcel sent"
 msgstr "تم إرسال الطرد"
+
+#: templates/pages/guides.php
+msgid "More guides"
+msgstr "أدلة أخرى"

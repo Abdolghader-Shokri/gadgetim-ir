@@ -741,6 +741,15 @@
 	.guide-card__more { margin-block-start: auto; display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 12.5px; color: var(--violet); }
 	.guide-card__more .ic { inline-size: 16px; block-size: 16px; }
 	.guides--related { padding-block-end: 8px; }
+	/* Older guides past the cards: one compact row of links, so every guide stays one click from home. */
+	.guides__more-t { margin: 20px 0 10px; font: 800 14px/1.6 var(--display); color: var(--ink); }
+	.guides__more { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+	.guides__more a {
+		display: inline-block; padding: 7px 14px; border-radius: 999px; background: var(--card); color: var(--ink);
+		font-size: 13px; line-height: 1.7; box-shadow: 0 0 0 1px var(--line); transition: box-shadow .2s var(--ease), color .2s var(--ease);
+	}
+	.guides__more a:hover { color: var(--violet); box-shadow: 0 0 0 1px var(--line-2); }
+	.guides__more a:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
 	@media (prefers-reduced-motion: reduce) { .guide-card__link:hover { transform: none; } }
 }
 

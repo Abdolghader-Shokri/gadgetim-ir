@@ -3500,3 +3500,22 @@ msgstr "تم ضبط العلامة التجارية على %s"
 #, php-format
 msgid "unchanged: the brand was already %s"
 msgstr "بلا تغيير: كانت العلامة التجارية %s من قبل"
+
+#: includes/Import/Drop.php
+msgid "a product text entry needs a known field and language, and different find and replace texts."
+msgstr "يحتاج سطر نص المنتج إلى حقل ولغة معروفين ونصّين مختلفين في find وreplace."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "%1$s holds the text to replace %2$d times, not %3$d; nothing was changed."
+msgstr "يحتوي %1$s على النص المطلوب %2$d مرة، لا %3$d؛ لم يتغيّر شيء."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "%s is empty or unreadable on this site; nothing was changed."
+msgstr "%s فارغ أو غير مقروء في هذا الموقع؛ لم يتغيّر شيء."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "text corrected: %s"
+msgstr "تم تصحيح النص: %s"

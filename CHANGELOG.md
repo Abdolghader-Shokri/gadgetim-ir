@@ -7,6 +7,30 @@ Every delivery of the plugin and the theme to the live site is a numbered releas
 
 The release steps are in the README, under "Release". The newest release comes first.
 
+## 1.9.0 — 2026-11-29
+
+Product texts can be corrected one sentence at a time, and every buying guide is linked from the home page again.
+
+**Product texts through a package (new).** New manifest list `product_texts[]`, for example `{ "id": 582, "field": "subtitle", "lang": "fa", "find": "Air Touch", "replace": "Auracast" }`. Product pages repeated figures that the makers' official pages contradict, and the only way to change a product text was `products[]`, which rewrites every field.
+- Fields: `content`, `excerpt`, `subtitle`, `specs`, `faq`, `seo_title` and `seo_desc`, in `fa`, `en` or `ar`. Persian content and excerpt are the post's own fields; everything else is the product's meta (with `_{lang}` for translations).
+- The live text must hold `find` exactly `count` times (default 1), or nothing changes and the dashboard says how many times it was found. A text edited on the site in the meantime is left alone.
+- In `specs` and `faq`, which are JSON, the text is counted and replaced inside the values, and the result goes through the same sanitizer as the product editor.
+- Only that text is written, with no product save, so price and stock stay exactly as they are. The product's date moves, because its page changed. The search index is rebuilt after a subtitle or specs change.
+- The text a product had before is kept in its `_gtm_drop_prev_texts` meta, per `field:lang`.
+- `tools/build-content-drop.php` checks that Local already holds the corrected text and adds the product's slug as a guard. `tools/build-update-bundle.php` carries `product_texts` lists.
+
+**Every guide linked from the home page (fix).** The guide cards on the home page and under every guide showed the first 12 guides, oldest first. With 14 guides, the two newest («کلاس کارت حافظه» and «راهنمای خرید فلش مموری») had no card anywhere, so the home page, the strongest page of the site, did not link them.
+- The cards now show the newest guides first.
+- Every older guide past the cards is linked in a compact row under them («راهنماهای دیگر»).
+- Blocks built from a given list, like the guides of a product, are unchanged.
+
+Tested on Local inside a database transaction that was rolled back. 20 checks passed:
+- subtitle in Persian and English, content and specs;
+- price and stock unchanged, the date moved, the previous text kept, the search index rebuilt;
+- a second run, a wrong count, a wrong slug, an unknown field or language, and find equal to replace are all refused with nothing changed.
+
+On Local, the home page and a guide page link every guide: 12 cards plus 2 (home) or 1 (guide) in the compact row.
+
 ## 1.8.0 — 2026-11-28
 
 A stock package now checks its own work, and a package can give a product its brand.

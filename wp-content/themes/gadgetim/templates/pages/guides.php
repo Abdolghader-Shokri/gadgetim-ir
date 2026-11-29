@@ -6,18 +6,26 @@
  * from the strongest page and from its siblings. Prints nothing when there is no guide.
  *
  * Args: items (WP_Post[]: print exactly these, e.g. the guides of a product), exclude (page ID),
- * title, sub, id, class, limit (default 12: every guide while there are
- * fewer than a dozen; with 6, the seventh and eighth guides of 2026-11-20 were linked from no card).
+ * title, sub, id, class, limit (default 12 cards; with 6, the seventh and eighth guides of 2026-11-20
+ * were linked from no card).
+ *
+ * Without items, the cards show the newest guides first and every older guide past the cards is
+ * linked in a compact list under them (SEO run of 2026-11-29: with 14 guides and 12 cards, oldest
+ * first, the two newest guides had no card on the home page or under any other guide, so the pages
+ * Google most needed to find were the ones it was not shown).
  *
  * @package Gadgetim
  */
 
 declare( strict_types=1 );
 
-$gadgetim_guides = isset( $args['items'] ) && is_array( $args['items'] )
+$gadgetim_has_items = isset( $args['items'] ) && is_array( $args['items'] );
+$gadgetim_guides    = $gadgetim_has_items
 	? array_values( array_filter( $args['items'], static fn( $g ): bool => $g instanceof WP_Post ) )
-	: gadgetim_guides( (int) ( $args['exclude'] ?? 0 ) );
-$gadgetim_guides = array_slice( $gadgetim_guides, 0, max( 1, (int) ( $args['limit'] ?? 12 ) ) );
+	: array_reverse( gadgetim_guides( (int) ( $args['exclude'] ?? 0 ) ) );
+$gadgetim_limit     = max( 1, (int) ( $args['limit'] ?? 12 ) );
+$gadgetim_more      = $gadgetim_has_items ? [] : array_slice( $gadgetim_guides, $gadgetim_limit );
+$gadgetim_guides    = array_slice( $gadgetim_guides, 0, $gadgetim_limit );
 if ( ! $gadgetim_guides ) {
 	return;
 }
@@ -48,4 +56,12 @@ $gadgetim_id = (string) ( $args['id'] ?? 'guides-t' );
 			</li>
 		<?php endforeach; ?>
 	</ul>
+	<?php if ( $gadgetim_more ) : ?>
+		<p class="guides__more-t"><?php esc_html_e( 'More guides', 'gadgetim' ); ?></p>
+		<ul class="guides__more">
+			<?php foreach ( $gadgetim_more as $gadgetim_guide ) : ?>
+				<li><a href="<?php echo esc_url( (string) get_permalink( $gadgetim_guide ) ); ?>"><?php echo gadgetim_bidi( get_the_title( $gadgetim_guide ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper. ?></a></li>
+			<?php endforeach; ?>
+		</ul>
+	<?php endif; ?>
 </section>

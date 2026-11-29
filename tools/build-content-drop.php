@@ -29,6 +29,12 @@
  * - brands: Local product IDs and the brand each gets, for example [ { "id": 613, "brand": "jbl" } ]
  *   (SEO run, 2026-11-28). The product's slug travels with the entry as a guard, so the live site
  *   refuses a different product at that ID; "replace": true swaps a brand the product has.
+ * - product_texts: exact corrections of product texts, already made on Local, for example
+ *   [ { "id": 582, "field": "subtitle", "lang": "fa", "find": "Air Touch", "replace": "Auracast" } ]
+ *   (SEO run, 2026-11-29). Fields: content, excerpt, subtitle, specs, faq, seo_title, seo_desc;
+ *   lang fa, en or ar; "count" (default 1) is how often "find" must occur in the live text. The
+ *   builder checks that Local already holds the corrected text ("replace", at least "count" times,
+ *   and no "find" left) and adds the product's slug as a guard.
  */
 
 declare( strict_types=1 );
@@ -45,7 +51,7 @@ if ( 2 !== count( $args ) ) {
 }
 [ $out, $list ] = $args;
 $want = json_decode( (string) file_get_contents( $list ), true );
-if ( ! is_array( $want ) || ( empty( $want['posts'] ) && empty( $want['terms'] ) && empty( $want['stock'] ) && empty( $want['brands'] ) ) ) {
+if ( ! is_array( $want ) || ( empty( $want['posts'] ) && empty( $want['terms'] ) && empty( $want['stock'] ) && empty( $want['brands'] ) && empty( $want['product_texts'] ) ) ) {
 	fwrite( STDERR, "bad list: $list\n" );
 	exit( 1 );
 }
@@ -204,6 +210,59 @@ foreach ( (array) ( $want['brands'] ?? [] ) as $n => $row ) {
 	$brands[] = $entry;
 }
 
+$texts  = [];
+$fields = Gadgetim\Core\Import\Drop::TEXT_FIELDS;
+foreach ( (array) ( $want['product_texts'] ?? [] ) as $n => $row ) {
+	$id      = is_array( $row ) ? (int) ( $row['id'] ?? 0 ) : 0;
+	$product = $id > 0 ? wc_get_product( $id ) : null;
+	$field   = is_array( $row ) ? (string) ( $row['field'] ?? '' ) : '';
+	$lang    = is_array( $row ) ? (string) ( $row['lang'] ?? 'fa' ) : '';
+	$find    = is_array( $row ) ? (string) ( $row['find'] ?? '' ) : '';
+	$repl    = is_array( $row ) ? (string) ( $row['replace'] ?? '' ) : '';
+	$count   = is_array( $row ) ? max( 1, (int) ( $row['count'] ?? 1 ) ) : 1;
+	if ( ! $product instanceof WC_Product || $product->is_type( 'variation' ) || 'publish' !== $product->get_status() ) {
+		$problems[] = "product_texts[$n]: #$id is not a published product";
+		continue;
+	}
+	if ( ! isset( $fields[ $field ] ) || ! in_array( $lang, Languages::codes(), true ) || '' === $find || $find === $repl ) {
+		$problems[] = "product_texts[$n]: needs a known field and language, and different find and replace texts";
+		continue;
+	}
+	$spec = $fields[ $field ];
+	$now  = 'fa' === $lang && '' !== $spec['post']
+		? (string) get_post_field( $spec['post'], $id, 'raw' )
+		: (string) get_post_meta( $id, 'fa' === $lang ? $spec['meta'] : $spec['meta'] . '_' . $lang, true );
+	if ( $spec['json'] ) {
+		// Specs and FAQ are JSON: the live site counts inside their text values, so check those.
+		$values = [];
+		$data   = json_decode( $now, true );
+		if ( is_array( $data ) ) {
+			array_walk_recursive(
+				$data,
+				static function ( $v ) use ( &$values ): void {
+					if ( is_string( $v ) ) {
+						$values[] = $v;
+					}
+				}
+			);
+		}
+		$now = implode( "\n", $values );
+	}
+	if ( substr_count( $now, $repl ) < $count || ( ! str_contains( $repl, $find ) && str_contains( $now, $find ) ) ) {
+		$problems[] = "product_texts[$n]: #$id $field/$lang on Local does not hold the corrected text yet";
+		continue;
+	}
+	$texts[] = [
+		'id'      => $id,
+		'slug'    => rawurldecode( (string) $product->get_slug( 'edit' ) ),
+		'field'   => $field,
+		'lang'    => $lang,
+		'find'    => $find,
+		'replace' => $repl,
+		'count'   => $count,
+	];
+}
+
 if ( $problems ) {
 	fwrite( STDERR, implode( "\n", $problems ) . "\n" );
 	exit( 1 );
@@ -223,6 +282,7 @@ $manifest = array_filter(
 		'terms'   => $terms,
 		'stock'   => $stock,
 		'brands'  => $brands,
+		'product_texts' => $texts,
 	]
 );
 $zip->addFromString( 'manifest.json', (string) wp_json_encode( $manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT ) );
@@ -230,4 +290,4 @@ foreach ( $files as $name => $src ) {
 	$zip->addFile( $src, $name );
 }
 $zip->close();
-printf( "%s: %d page(s), %d term text(s), %d image(s), %d stock entr(ies), %d brand(s)\n", $out, count( $posts ), count( $terms ), count( $files ), count( $stock ), count( $brands ) );
+printf( "%s: %d page(s), %d term text(s), %d image(s), %d stock entr(ies), %d brand(s), %d product text(s)\n", $out, count( $posts ), count( $terms ), count( $files ), count( $stock ), count( $brands ), count( $texts ) );

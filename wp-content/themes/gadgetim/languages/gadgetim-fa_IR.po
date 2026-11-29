@@ -3506,3 +3506,7 @@ msgstr "مرسوله را با همین کد در سایت یا اپلیکیشن
 #: inc/commerce.php:614
 msgid "Parcel sent"
 msgstr "مرسوله ارسال شد"
+
+#: templates/pages/guides.php
+msgid "More guides"
+msgstr "راهنماهای دیگر"
