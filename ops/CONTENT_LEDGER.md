@@ -20,10 +20,12 @@ Before creating a page, search this file and the site's page list; if a page alr
 
 | Keyword (main) | Intent | URL | Type | Date | Status | Notes |
 |---|---|---|---|---|---|---|
-| انکر / هندزفری انکر (+ r50i، r50i nc، r60i nc، لیبرتی ۴ پرو، ساندکور) | transactional + comparison | /برند/anker/ | brand text | 2026-11-28 | improve | the text was empty; 4 Soundcore models with official figures. «R50i NC» is officially "P30i/R50i NC" (A3959) and «R50i» is "P20i/R50i/P25i" (A3949). Anker's 18-month warranty covers authorised resellers only; anker.com/verify code check |
-| اسپیکر جی بی ال اصل / جی بی ال (+ jbl clip 5، go 5، هدفون جی بی ال) | transactional (brand) | /برند/jbl/ | brand text | 2026-11-28 | improve | the text was empty; GO 5, Clip 5, Xtreme 4 and Tune 730BT. JBL is HARMAN (a Samsung subsidiary since 2017); the warranty covers authorised dealers only; country of origin only as JBL India lists it (CN, VN) |
-| میکروفون یقه ای (+ بی سیم، برای گوشی، دوتایی) | transactional | /product-category/گجت-های-صوتی-وتصویری/تجهیزات-استودیو/میکروفون/ | category text | 2026-11-28 | improve | the text was empty; Porodo 2-user, Porodo MOVO, Green Lion GM-95X |
-| شارژر فندکی چند وات خوبه (+ شارژر فندکی فست شارژ) | informational inside a transactional page | /product-category/شارژر-فندکی/ | category text | 2026-11-28 | improve | the SERP for «چند وات خوبه» is articles only. The category gets a «چند وات» section from official Samsung and Apple figures and keeps «خرید شارژر فندکی» |
+| واترجت دندان (+ مسواک برقی، واترجت دندان چیست، قیمت مناسب، گرین لاین) | mixed: shop categories + «چیست / روش استفاده» clinic articles | /product-category/زیبایی-و-سلامت/لوازم-برقی-شخصی/مسواک-برقی/ | category text | 2026-11-29 | improve | the text was empty; ADA/NHS/Cochrane only: a water flosser does not replace brushing, evidence low to very low, ADA names braces and bridges (not implants), no ADA Seal found for either model; #703's 38 min unverified, left out |
+| اینورتر ماشین (+ مبدل برق خودرو، اینورتر ماشین چیست، فندکی، به ۲۲۰) | mostly transactional | /product-category/لوازم-جانبی-خودرو/اینورتر-و-مبدل-برق/ | category text | 2026-11-29 | improve | the text was empty; socket limits only from official manuals (Mazda CX-5 and Nissan Qashqai 120 W, Kia 10/15 A, some Hyundai/Genesis under 180 W), so 200 W is never usable on the socket; GC-200 waveform not declared |
+| انکر / هندزفری انکر (+ r50i، r50i nc، r60i nc، لیبرتی ۴ پرو، ساندکور) | transactional + comparison | /برند/anker/ | brand text | 2026-11-28 | published | the text was empty; 4 Soundcore models with official figures. «R50i NC» is officially "P30i/R50i NC" (A3959) and «R50i» is "P20i/R50i/P25i" (A3949). Anker's 18-month warranty covers authorised resellers only; anker.com/verify code check |
+| اسپیکر جی بی ال اصل / جی بی ال (+ jbl clip 5، go 5، هدفون جی بی ال) | transactional (brand) | /برند/jbl/ | brand text | 2026-11-28 | published | the text was empty; GO 5, Clip 5, Xtreme 4 and Tune 730BT. JBL is HARMAN (a Samsung subsidiary since 2017); the warranty covers authorised dealers only; country of origin only as JBL India lists it (CN, VN) |
+| میکروفون یقه ای (+ بی سیم، برای گوشی، دوتایی) | transactional | /product-category/گجت-های-صوتی-وتصویری/تجهیزات-استودیو/میکروفون/ | category text | 2026-11-28 | published | the text was empty; Porodo 2-user, Porodo MOVO, Green Lion GM-95X |
+| شارژر فندکی چند وات خوبه (+ شارژر فندکی فست شارژ) | informational inside a transactional page | /product-category/شارژر-فندکی/ | category text | 2026-11-28 | published | the SERP for «چند وات خوبه» is articles only. The category gets a «چند وات» section from official Samsung and Apple figures and keeps «خرید شارژر فندکی» |
 | کلاس کارت حافظه (+ تفاوت کارت حافظه اکستریم با اولترا) | informational / comparison | /کلاس-کارت-حافظه/ | guide (Local #6529, menu_order 11) | 2026-11-27 | published | SD Association classes (C, U, V, A1/A2, SDHC/SDXC), SanDisk Ultra vs Extreme table with official figures, the shop's 6 microSD cards; the shop sells no Endurance card; SanDisk warranty may refuse cards not imported through its channels |
 | راهنمای خرید فلش مموری (+ تفاوت usb 2 و 3، فایل بالای ۴ گیگ، فلش ضبط ماشین، اتصال فلش به گوشی) | commercial investigation | /راهنمای-خرید-فلش-مموری/ | guide (Local #6533, menu_order 12) | 2026-11-27 | published | the flash category /product-category/لوازم-جانبی-کامپیوتر/فلش-مموری/ stays the «خرید فلش مموری» page and links here; OTG only as far as a flash buyer needs it |
 | رابط OTG (+ تایپ سی، برای آیفون، سامسونگ) | transactional | /product-category/رابط-otg/ | category text | 2026-11-27 | published | the text was empty; the Koranco Lightning adapter's box speed is quoted only as the maker's claim |
@@ -56,7 +58,77 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
 
-### 2026-11-28 (third run)
+### 2026-11-29 (fourth run)
+
+Inputs:
+- Still no Search Console export (need #5).
+- Intent comes from the live Google results page (hl=fa, gl=ir) and Google's live autocomplete, both read today. No search volume is available, and none is estimated.
+- Neither keyword had a row here, so no page of the site competes for them.
+
+| Keyword | Intent (Google, 11-29) | Decision | URL | Status |
+|---|---|---|---|---|
+| واترجت دندان (+ مسواک برقی، واترجت دندان چیست، واترجت دندان قیمت مناسب، واترجت دندان گرین لاین) | mixed: shop category pages (digikala, technolife, torob) and dental-clinic articles «واترجت دندان چیست؟ مزایا، کاربرد و روش استفاده» | **improve** the category «مسواک برقی», which had no text: direct answer, what a water flosser is and is not (ADA, NHS, Cochrane), criteria, a table of the two products, how to use, FAQ | /product-category/زیبایی-و-سلامت/لوازم-برقی-شخصی/مسواک-برقی/ | improve |
+| اینورتر ماشین (+ مبدل برق خودرو، اینورتر ماشین چیست، اینورتر ماشین فندکی، اینورتر ماشین به ۲۲۰) | mostly transactional: shop category pages (digikala, torob, emalls and specialist shops), two «اینورتر خودرو چیست» articles and an aparat buying-guide video | **improve** the category «اینورتر و مبدل برق», which had no text: the cigarette socket's own limit from official car manuals, rated vs surge power, safety | /product-category/لوازم-جانبی-خودرو/اینورتر-و-مبدل-برق/ | improve |
+
+Also on 11-29:
+- Plugin and theme 1.9.0 (PR #86):
+  - `product_texts[]`: one exact find/replace per entry, in `content`, `excerpt`, `subtitle`, `specs`, `faq`, `seo_title` or `seo_desc` and in fa, en or ar;
+  - the live text must hold `find` exactly `count` times, or nothing changes;
+  - price and stock stay, and the previous text is kept in `_gtm_drop_prev_texts`;
+  - the guide cards now start with the newest guide, and older guides follow in a «راهنماهای دیگر» row. The home page and every guide link all 14 guides; before, «کلاس کارت حافظه» and «راهنمای خرید فلش مموری» had no card anywhere.
+- Builder (`tools/build-content-drop.php`), after the tag:
+  - `live_id` on a product_texts row;
+  - an empty `replace` deletes the text (for a spec row, empty the value and then the label, and the row is dropped).
+- 132 product-text corrections in 18 products (fa 54, en 40, ar 38). The research is in `<scratchpad>/seo1128/facts-research-*.md` and `seo1129/facts-research-cats.md`.
+  - Official-source fixes:
+    - Clip 5 #582: subtitle «Air Touch» became «Auracast»;
+    - GO 5 #534: the «100Hz–19kHz» figure was dropped;
+    - Liberty 4 Pro #773: Hi-Res Audio; earbud charge up to 40 min (user guide) or about 1.5 h (UK FAQ); case 2.5 h; 4.6 g; the 62 g total-weight row was removed; IPX5 on the UK page and IP55 in the user guide;
+    - Tune 730BT #421: two devices;
+    - R50i #738: boosted bass; the case has no water rating;
+    - Xtreme 4 #613: PD adapter in some regions only;
+    - Porodo 2-user mic #399: 8 h, up to 16 h, 2 h;
+    - GM-95X #6479: no «open space»;
+    - SanDisk #434: SANDISK App.
+  - RTL fixes in 9 products (557, 623, 629, 6355, 6388, 6393, 6479, 6486, 675): 21 traps in 13 texts, now 0. #6355 keeps the printed lid text «Quick+» with an LRM after the plus.
+  - Live-only formatting, found by comparing all 131 Persian descriptions live vs Local (129 equal, #377 differs only in `<hr />`):
+    - #629: its first paragraph is `<p dir="ltr">`; the attribute is removed;
+    - #399 en: the first heading sits in a blockquote; the blockquote is removed.
+  - Canonical links: #6388 (live 6380) and #6404 (live 6396) linked short, non-canonical category addresses in fa/en/ar (crawl: «not crawled», 200 with the canonical elsewhere). The 6 hrefs now point to the canonical nested addresses, checked live: 200 and self-canonical.
+  - Before packaging, every edit was checked against the live site, read-only:
+    - Store API: the 28 fa content/excerpt edits find their text exactly as expected;
+    - product pages fa/en/ar compared with a scratch copy at 1.8.0 with Local's pre-edit data: 62 blocks equal, 3 not rendered (the #582 subtitle is too short to show), 2 differing only in that formatting.
+- Links:
+  - category 73 → the inverter category, with the socket caveat: the GC-200 is rated 200 W, but many cars' cigarette sockets allow less, for example 120 W in the Mazda and Nissan manuals;
+  - category 82 → the inverter category;
+  - brand 126 green-lion → the inverter category (its GC-200 line; live text equal to Local before the edit);
+  - /هدیه-روز-مادر/ (live 6403) → the toothbrush and water flosser category;
+  - category 74 زیبایی و سلامت already linked category 112.
+- The two category texts:
+  - 112 has 764 words, 98 has 797 words; each has 4 FAQ;
+  - pipeline: research from official sources (`seo1129/facts-research-cats.md`), a writer, an independent reviewer (5 medium and 16 low problems, 15 fixes), then a final read.
+  - 98's opening had said Mazda and Hyundai limit the socket to «under 200 W». It now cites Mazda CX-5's 120 W.
+  - 112 dropped two «ask your dentist» lines that had no source. The Cochrane link goes to Cochrane's own Persian page.
+  - The Google title of both pages comes from the category name (Seo\Meta «قیمت و خرید %s اصل»), so the main keyword is not in it. The owner was asked to rename them (optional): «واترجت دندان و مسواک برقی», «اینورتر ماشین و مبدل برق», and also «میکروفون یقه‌ای».
+
+Delivery: `release/deploy/gadgetim-update-1.9.0-2026-11-29.zip` (sha256 c9595b55…). It carries:
+- plugin and theme 1.9.0;
+- `content-2026-11-29.zip`:
+  - page live 6403, replaced;
+  - terms 73, 82 and brand 126, replaced; 112 and 98, filled if empty;
+  - 132 product_texts, 31 of them with a live ID.
+
+Everything is Persian only, except the product texts, which cover fa, en and ar.
+
+Tested on a scratch copy built from that morning's `backups/2026-11-29-pre.sql`, at 1.8.0, plus the two live-only formats:
+- 1.8.0 to 1.9.0 took 16 s;
+- 138 items, 0 errors;
+- 76 of 78 texts equal Local by MD5, and the other 2 (#629 fa, #399 en) render the same;
+- the box said «انجام شد».
+
+Report: `ops/DAILY_REPORT_2026-11-29.md`.
+
+Source of truth: the Local database, for every text edited today.
 
 Inputs:
 - Still no Search Console export (need #5).
@@ -65,10 +137,10 @@ Inputs:
 
 | Keyword | Intent (Google, 11-28) | Decision | URL | Status |
 |---|---|---|---|---|
-| انکر (+ r50i، r50i nc، r60i nc، لیبرتی ۴ پرو، r50i nc اصل، ساندکور) | transactional + comparison: product pages (digikala, technolife, irananker.com, torob, snappshop), a comparison article «مقایسه انکر R50i با R50i NC», reviews (zoomit, aparat) | **improve** the brand page, which had no text; comparison table of the four models with official figures | /برند/anker/ | improve |
-| اسپیکر جی بی ال اصل (+ اسپیکر jbl، jbl clip 5، jbl go 5، هدفون جی بی ال) | transactional: shops' brand and category pages (digikala, torob, hilatel, technolife, snappshop, sedastore, tehranspeaker) | **improve** the brand page, which had no text | /برند/jbl/ | improve |
-| میکروفون یقه ای (+ بی سیم، برای گوشی، دوتایی، گرین لاین، پرودو) | transactional: category pages (sedastore, digikala, torob, technolife, hpkala) and one buying list (noornegar) | **improve** the mic category, which had no text | /product-category/گجت-های-صوتی-وتصویری/تجهیزات-استودیو/میکروفون/ | improve |
-| شارژر فندکی چند وات خوبه (+ چند وات است، فست شارژ چند وات است) | informational: articles only (kianbattery, unitel, digikala mag, mobo.news, technosun). A category page will not take the head query | **improve** the car-charger category with a «چند وات» section from Samsung's and Apple's official figures; no separate guide, since the shop has only two car chargers | /product-category/شارژر-فندکی/ | improve |
+| انکر (+ r50i، r50i nc، r60i nc، لیبرتی ۴ پرو، r50i nc اصل، ساندکور) | transactional + comparison: product pages (digikala, technolife, irananker.com, torob, snappshop), a comparison article «مقایسه انکر R50i با R50i NC», reviews (zoomit, aparat) | **improve** the brand page, which had no text; comparison table of the four models with official figures | /برند/anker/ | published |
+| اسپیکر جی بی ال اصل (+ اسپیکر jbl، jbl clip 5، jbl go 5، هدفون جی بی ال) | transactional: shops' brand and category pages (digikala, torob, hilatel, technolife, snappshop, sedastore, tehranspeaker) | **improve** the brand page, which had no text | /برند/jbl/ | published |
+| میکروفون یقه ای (+ بی سیم، برای گوشی، دوتایی، گرین لاین، پرودو) | transactional: category pages (sedastore, digikala, torob, technolife, hpkala) and one buying list (noornegar) | **improve** the mic category, which had no text | /product-category/گجت-های-صوتی-وتصویری/تجهیزات-استودیو/میکروفون/ | published |
+| شارژر فندکی چند وات خوبه (+ چند وات است، فست شارژ چند وات است) | informational: articles only (kianbattery, unitel, digikala mag, mobo.news, technosun). A category page will not take the head query | **improve** the car-charger category with a «چند وات» section from Samsung's and Apple's official figures; no separate guide, since the shop has only two car chargers | /product-category/شارژر-فندکی/ | published |
 
 Also on 11-28:
 - 47 stale stock remarks («فعلاً ناموجود»، «فقط … موجود است») were rewritten in 13 texts: guides 6427, 6429, 6431, 6433, 6435, 6467 and 6468, and terms 72, 73, 126, 132, 138 and 139.
@@ -104,6 +176,15 @@ Everything is Persian only.
 Tested on a scratch copy at 1.7.0. The end state equaled Local: pages, terms, stock 131 × 2 and the brands.
 
 Report: `ops/DAILY_REPORT_2026-11-28.md`. Client report #32 (E0209–E0219).
+
+Live: the owner uploaded the package. Read-only checks on 2026-11-29, one request every 5.5 s:
+- the theme is 1.8.0;
+- Store API: all 131 products in stock with stock 2, and the stock lookup filter shows 0 out of stock. **The retry fixed the 35.**
+- #613, #738 and #840 carry jbl, anker and porodo;
+- the four new texts are live with FAQ markup (4 each);
+- the speaker guide has no stale stock remark and links /برند/jbl/;
+- every product is purchasable again («افزودن به سبد خرید»); on 11-28 they showed «تماس بگیرید»;
+- all 131 products have post_modified 2026-11-29 17:27 UTC, and on 11-28 it was 17:28. A daily job seems to save every product around 17:27 UTC (20:57 Tehran), probably the currency-price plugin. Watch whether stock survives it.
 
 Source of truth: the Local database, for every text edited today.
 
