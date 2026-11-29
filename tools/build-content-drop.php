@@ -35,7 +35,8 @@
  *   lang fa, en or ar; "count" (default 1) is how often "find" must occur in the live text. The
  *   builder checks that Local already holds the corrected text ("replace", at least "count" times,
  *   and no "find" left) and adds the product's slug as a guard. "live_id" is the product's ID on the live site
- *   when a package made it there with another ID than on Local.
+ *   when a package made it there with another ID than on Local. An empty "replace" deletes the text: for a
+ *   spec row, empty its value and then its label, and the live site drops the row.
  */
 
 declare( strict_types=1 );
@@ -249,7 +250,9 @@ foreach ( (array) ( $want['product_texts'] ?? [] ) as $n => $row ) {
 		}
 		$now = implode( "\n", $values );
 	}
-	if ( substr_count( $now, $repl ) < $count || ( ! str_contains( $repl, $find ) && str_contains( $now, $find ) ) ) {
+	// An empty "replace" deletes the text (the live site accepts it; a spec row whose label and value are both
+	// emptied is dropped), so only "no find left" can be checked for it.
+	if ( ( '' !== $repl && substr_count( $now, $repl ) < $count ) || ( ! str_contains( $repl, $find ) && str_contains( $now, $find ) ) ) {
 		$problems[] = "product_texts[$n]: #$id $field/$lang on Local does not hold the corrected text yet";
 		continue;
 	}
