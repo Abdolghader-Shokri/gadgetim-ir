@@ -3488,3 +3488,7 @@ msgstr ""
 #: inc/commerce.php:614
 msgid "Parcel sent"
 msgstr ""
+
+#: templates/pages/guides.php
+msgid "More guides"
+msgstr ""

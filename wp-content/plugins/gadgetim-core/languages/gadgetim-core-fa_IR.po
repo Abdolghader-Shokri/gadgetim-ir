@@ -3472,3 +3472,22 @@ msgstr "برند روی %s گذاشته شد"
 #, php-format
 msgid "unchanged: the brand was already %s"
 msgstr "بدون تغییر: برند از قبل %s بود"
+
+#: includes/Import/Drop.php
+msgid "a product text entry needs a known field and language, and different find and replace texts."
+msgstr "ردیف متن کالا به یک فیلد و زبان شناخته‌شده و دو متن متفاوت برای find و replace نیاز دارد."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "%1$s holds the text to replace %2$d times, not %3$d; nothing was changed."
+msgstr "%1$s متن مورد نظر را %2$d بار دارد، نه %3$d بار؛ چیزی عوض نشد."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "%s is empty or unreadable on this site; nothing was changed."
+msgstr "%s در این سایت خالی است یا خوانده نمی‌شود؛ چیزی عوض نشد."
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "text corrected: %s"
+msgstr "متن اصلاح شد: %s"
