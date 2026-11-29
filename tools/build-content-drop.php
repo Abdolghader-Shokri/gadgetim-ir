@@ -34,7 +34,8 @@
  *   (SEO run, 2026-11-29). Fields: content, excerpt, subtitle, specs, faq, seo_title, seo_desc;
  *   lang fa, en or ar; "count" (default 1) is how often "find" must occur in the live text. The
  *   builder checks that Local already holds the corrected text ("replace", at least "count" times,
- *   and no "find" left) and adds the product's slug as a guard.
+ *   and no "find" left) and adds the product's slug as a guard. "live_id" is the product's ID on the live site
+ *   when a package made it there with another ID than on Local.
  */
 
 declare( strict_types=1 );
@@ -253,7 +254,8 @@ foreach ( (array) ( $want['product_texts'] ?? [] ) as $n => $row ) {
 		continue;
 	}
 	$texts[] = [
-		'id'      => $id,
+		// The live ID when a product made by a package has another ID there (the slug guard stays).
+		'id'      => (int) ( $row['live_id'] ?? $id ),
 		'slug'    => rawurldecode( (string) $product->get_slug( 'edit' ) ),
 		'field'   => $field,
 		'lang'    => $lang,
