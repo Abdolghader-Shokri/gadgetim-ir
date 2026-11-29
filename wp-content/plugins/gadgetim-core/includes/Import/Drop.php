@@ -42,6 +42,12 @@
  *   their brand pages did not list them). Only the brand changes. A product that has another
  *   brand keeps it unless the entry says "replace"; "slug" guards against a different product
  *   at that ID. What it had is kept in its _gtm_drop_prev_brand meta (JSON).
+ * - product_texts[]: one exact correction in one text of one product: "field" (content, excerpt,
+ *   subtitle, specs, faq, seo_title, seo_desc), "lang" (fa, en, ar), "find", "replace" and "count"
+ *   (SEO run, 2026-11-29: product pages repeated figures the makers' official pages contradict,
+ *   and products[] rewrites every field). The live text must hold "find" exactly "count" times, or
+ *   nothing changes. Only that text is written: no product save, so price and stock stay as they
+ *   are. The text it had is kept in the product's _gtm_drop_prev_texts meta (JSON, "field:lang").
  *
  * The scan runs on the next dashboard page load of a shop manager and hourly through WP-Cron. A
  * processed package moves to done/ (or failed/ when nothing could be imported), a line per item
@@ -103,6 +109,20 @@ final class Drop {
 
 	/** Brands a product had before a brands[] entry changed them (JSON: brands, package, time). */
 	public const META_PREV_BRAND = '_gtm_drop_prev_brand';
+
+	/** Texts a product had before product_texts[] entries changed them (JSON: "field:lang" => text). */
+	public const META_PREV_TEXTS = '_gtm_drop_prev_texts';
+
+	/** product_texts[] fields: the post field (Persian) or the meta key, and whether it holds JSON. */
+	public const TEXT_FIELDS = [
+		'content'   => [ 'post' => 'post_content', 'meta' => '_gtm_content', 'json' => false ],
+		'excerpt'   => [ 'post' => 'post_excerpt', 'meta' => '_gtm_excerpt', 'json' => false ],
+		'subtitle'  => [ 'post' => '', 'meta' => ProductExtras::META_SUBTITLE, 'json' => false ],
+		'specs'     => [ 'post' => '', 'meta' => ProductExtras::META_SPECS, 'json' => true ],
+		'faq'       => [ 'post' => '', 'meta' => ProductExtras::META_FAQ, 'json' => true ],
+		'seo_title' => [ 'post' => '', 'meta' => ProductExtras::META_SEO_TITLE, 'json' => false ],
+		'seo_desc'  => [ 'post' => '', 'meta' => ProductExtras::META_SEO_DESC, 'json' => false ],
+	];
 
 	public const IMAGE_TYPES = [ 'webp', 'jpg', 'jpeg', 'png' ];
 
@@ -239,7 +259,8 @@ final class Drop {
 		$terms    = is_array( $data ) && is_array( $data['terms'] ?? null ) ? $data['terms'] : [];
 		$stock    = is_array( $data ) && is_array( $data['stock'] ?? null ) ? $data['stock'] : [];
 		$brands   = is_array( $data ) && is_array( $data['brands'] ?? null ) ? $data['brands'] : [];
-		if ( ! is_array( $data ) || (int) ( $data['version'] ?? 0 ) !== self::VERSION || ( ! $products && ! $pages && ! $media && ! $posts && ! $terms && ! $stock && ! $brands ) ) {
+		$texts    = is_array( $data ) && is_array( $data['product_texts'] ?? null ) ? $data['product_texts'] : [];
+		if ( ! is_array( $data ) || (int) ( $data['version'] ?? 0 ) !== self::VERSION || ( ! $products && ! $pages && ! $media && ! $posts && ! $terms && ! $stock && ! $brands && ! $texts ) ) {
 			if ( $read ) {
 				$result['errors'][] = __( 'manifest.json is missing or not a version 1 package.', 'gadgetim-core' );
 			}
@@ -271,7 +292,13 @@ final class Drop {
 				$brand_changed = $brand_changed || 'brand' === ( $item['action'] ?? '' );
 				self::collect( $result, $item, '' );
 			}
-			if ( $brand_changed ) {
+			$text_changed = false;
+			foreach ( $texts as $t ) {
+				$item         = is_array( $t ) ? self::import_product_text( $t, $name ) : [ 'error' => 'invalid entry' ];
+				$text_changed = $text_changed || 'text' === ( $item['action'] ?? '' );
+				self::collect( $result, $item, '' );
+			}
+			if ( $brand_changed || $text_changed ) {
 				Cache::purge_all();
 			}
 			// Stock last: it also covers the products this package created.
@@ -684,6 +711,124 @@ final class Drop {
 		update_term_meta( (int) $term->term_id, self::META_PACKAGE, $package );
 		clean_term_cache( (int) $term->term_id, $taxonomy );
 		return $item;
+	}
+
+	/**
+	 * Corrects one text of one product (a product_texts[] entry): every occurrence of "find" becomes
+	 * "replace", but only when the text holds "find" exactly "count" times (default 1), so a text
+	 * edited on the site in the meantime is left alone. The text is written on its own (post field
+	 * or meta), without a product save: price, stock and the other fields stay as they are.
+	 *
+	 * @param array  $t       Manifest entry: "id" or "sku", optional "slug" guard, "field", "lang",
+	 *                        "find", "replace", optional "count".
+	 * @param string $package Package name.
+	 * @return array Result item, or [ 'error' => … ].
+	 */
+	public static function import_product_text( array $t, string $package ): array {
+		$sku   = sanitize_text_field( (string) ( $t['sku'] ?? '' ) );
+		$id    = '' !== $sku ? (int) wc_get_product_id_by_sku( $sku ) : (int) ( $t['id'] ?? 0 );
+		$name  = '' !== $sku ? $sku : '#' . (int) ( $t['id'] ?? 0 );
+		$field = (string) ( $t['field'] ?? '' );
+		$lang  = (string) ( $t['lang'] ?? Languages::DEFAULT );
+		$find  = (string) ( $t['find'] ?? '' );
+		$repl  = (string) ( $t['replace'] ?? '' );
+		$count = max( 1, (int) ( $t['count'] ?? 1 ) );
+		if ( ! isset( self::TEXT_FIELDS[ $field ] ) || ! in_array( $lang, Languages::codes(), true ) || '' === $find || $find === $repl ) {
+			return [ 'error' => $name . ': ' . __( 'a product text entry needs a known field and language, and different find and replace texts.', 'gadgetim-core' ) ];
+		}
+		$product = $id > 0 ? wc_get_product( $id ) : null;
+		if ( ! $product instanceof WC_Product || $product->is_type( 'variation' ) ) {
+			return [ 'error' => $name . ': ' . __( 'no product has this ID or SKU on this site.', 'gadgetim-core' ) ];
+		}
+		$guard = (string) ( $t['slug'] ?? '' );
+		if ( '' !== $guard && rawurldecode( $guard ) !== rawurldecode( (string) $product->get_slug( 'edit' ) ) ) {
+			return [ 'error' => $name . ': ' . __( 'the product at this ID on this site is a different one; nothing was changed.', 'gadgetim-core' ) ];
+		}
+
+		global $wpdb;
+		$spec   = self::TEXT_FIELDS[ $field ];
+		$native = Languages::DEFAULT === $lang && '' !== $spec['post'];
+		$key    = Languages::DEFAULT === $lang ? $spec['meta'] : $spec['meta'] . '_' . $lang;
+		$old    = $native
+			? (string) $wpdb->get_var( $wpdb->prepare( "SELECT {$spec['post']} FROM {$wpdb->posts} WHERE ID = %d", $id ) ) // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the column name comes from TEXT_FIELDS.
+			: (string) get_post_meta( $id, $key, true );
+		// Specs and FAQ are JSON: count and replace inside their text values, so quoting never matters.
+		$data = $spec['json'] ? json_decode( $old, true ) : null;
+		if ( $spec['json'] && ! is_array( $data ) ) {
+			return [ 'error' => $name . ': ' . sprintf( /* translators: %s: field and language */ __( '%s is empty or unreadable on this site; nothing was changed.', 'gadgetim-core' ), $field . '/' . $lang ) ];
+		}
+		$found = 0;
+		if ( is_array( $data ) ) {
+			array_walk_recursive(
+				$data,
+				static function ( $v ) use ( $find, &$found ): void {
+					$found += is_string( $v ) ? substr_count( $v, $find ) : 0;
+				}
+			);
+		} else {
+			$found = substr_count( $old, $find );
+		}
+		if ( $found !== $count ) {
+			return [
+				'error' => $name . ': ' . sprintf(
+					/* translators: 1: field and language, 2: how many times the text was found, 3: how many times it was expected */
+					__( '%1$s holds the text to replace %2$d times, not %3$d; nothing was changed.', 'gadgetim-core' ),
+					$field . '/' . $lang,
+					$found,
+					$count
+				),
+			];
+		}
+		if ( is_array( $data ) ) {
+			array_walk_recursive(
+				$data,
+				static function ( &$v ) use ( $find, $repl ): void {
+					$v = is_string( $v ) ? str_replace( $find, $repl, $v ) : $v;
+				}
+			);
+			$new = 'faq' === $field ? ProductExtras::sanitize_faq( $data ) : ProductExtras::sanitize_specs( $data );
+		} else {
+			$new = str_replace( $find, $repl, $old );
+		}
+
+		$prev = json_decode( (string) get_post_meta( $id, self::META_PREV_TEXTS, true ), true );
+		$prev = is_array( $prev ) ? $prev : [];
+		$slot = $field . ':' . $lang;
+		if ( ! isset( $prev[ $slot ] ) ) {
+			$prev[ $slot ] = $old;
+		}
+		$prev['_package'] = $package;
+		$prev['_time']    = time();
+		update_post_meta( $id, self::META_PREV_TEXTS, wp_slash( (string) wp_json_encode( $prev, JSON_UNESCAPED_UNICODE ) ) );
+
+		if ( $native ) {
+			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one column, no product save (price and stock stay).
+				$wpdb->posts,
+				[
+					$spec['post']       => $new,
+					'post_modified'     => current_time( 'mysql' ),
+					'post_modified_gmt' => current_time( 'mysql', true ),
+				],
+				[ 'ID' => $id ]
+			);
+		} else {
+			update_post_meta( $id, $key, wp_slash( $new ) );
+			$wpdb->update( $wpdb->posts, [ 'post_modified' => current_time( 'mysql' ), 'post_modified_gmt' => current_time( 'mysql', true ) ], [ 'ID' => $id ] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the page changed, so its date does.
+		}
+		clean_post_cache( $id );
+		wc_delete_product_transients( $id );
+		if ( in_array( $field, [ 'subtitle', 'specs' ], true ) && is_callable( [ \Gadgetim\Core\I18n\Search::class, 'index_post' ] ) ) {
+			\Gadgetim\Core\I18n\Search::index_post( $id );
+		}
+		return [
+			'id'      => $id,
+			'sku'     => (string) $product->get_sku(),
+			'title'   => (string) $product->get_name(),
+			'action'  => 'text',
+			'url'     => (string) get_permalink( $id ),
+			'field'   => $field . '/' . $lang,
+			'details' => [ sprintf( '#%d %s/%s x%d: %s -> %s', $id, $field, $lang, $count, mb_substr( $find, 0, 80 ), mb_substr( $repl, 0, 80 ) ) ],
+		];
 	}
 
 	/**
@@ -1476,6 +1621,7 @@ final class Drop {
 				. ( isset( $i['quantity'] ) ? ' quantity=' . (int) $i['quantity'] : '' )
 				. ( isset( $i['changed'] ) ? ' changed=' . (int) $i['changed'] . ' same=' . (int) ( $i['same'] ?? 0 ) . ' was_out=' . (int) ( $i['was_out'] ?? 0 ) . ' failed=' . (int) ( $i['failed'] ?? 0 ) : '' )
 				. ( isset( $i['brand'] ) ? ' brand=' . $i['brand'] : '' )
+				. ( isset( $i['field'] ) ? ' field=' . $i['field'] : '' )
 				. ' ' . $i['url'];
 			foreach ( (array) ( $i['details'] ?? [] ) as $detail ) {
 				$lines[] = '    ' . $detail;
@@ -1519,6 +1665,8 @@ final class Drop {
 			'term'         => __( 'introduction text added', 'gadgetim-core' ),
 			/* translators: %s: brand name */
 			'brand'        => sprintf( __( 'brand set to %s', 'gadgetim-core' ), (string) ( $i['brand'] ?? '' ) ),
+			/* translators: %s: field and language, e.g. specs/fa */
+			'text'         => sprintf( __( 'text corrected: %s', 'gadgetim-core' ), (string) ( $i['field'] ?? '' ) ),
 			/* translators: %s: brand name */
 			'brand_same'   => sprintf( __( 'unchanged: the brand was already %s', 'gadgetim-core' ), (string) ( $i['brand'] ?? '' ) ),
 			'term_kept'    => __( 'kept: the category already has a text', 'gadgetim-core' ),
