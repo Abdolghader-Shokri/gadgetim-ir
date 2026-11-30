@@ -28,6 +28,13 @@ final class OrderStatuses {
 		add_filter( 'woocommerce_reports_order_statuses', [ self::class, 'paid_statuses' ] );
 		add_filter( 'bulk_actions-woocommerce_page_wc-orders', [ self::class, 'bulk_actions' ], 20 );
 		add_filter( 'bulk_actions-edit-shop_order', [ self::class, 'bulk_actions' ], 20 );
+		// An order that reaches Shipped without passing Processing (moved there by hand from Pending)
+		// lowers the stock too, as Processing, On hold and Completed do. WooCommerce keeps a "stock
+		// reduced" flag on the order, so the stock goes down once (owner, 2026-11-30: a purchase
+		// must lower the stock by itself).
+		if ( function_exists( 'wc_maybe_reduce_stock_levels' ) ) {
+			add_action( 'woocommerce_order_status_' . substr( self::SHIPPED, 3 ), 'wc_maybe_reduce_stock_levels' );
+		}
 	}
 
 	/**

@@ -6,8 +6,11 @@
  * itself.
  *
  * A package holds manifest.json (version 1) with one or more of these lists, and the files they name:
- * - products[]: each product is matched by SKU. A new SKU creates a published simple product, a
- *   known one is updated (texts, prices, specs, translations; images only when the product has none).
+ * - products[]: each product is matched by SKU. A new SKU creates a published simple product with
+ *   its price and stock. A known one gets its texts, specs, categories, brand and translations
+ *   (images only when it has none), but keeps the price, stock, status and visibility the shop
+ *   gave it (owner, 2026-11-30: stock and currency prices the admin had changed came back after
+ *   an update; the dashboard and the orders own them once a product exists).
  *   "authenticity": "copy" marks a product the shop sells as a non-original copy, and a "guarantee"
  *   text (Persian and per translation) replaces the store-wide guarantee on its page (owner,
  *   2026-11-25: what the client's text says about a copy or a warranty is what the buyer sees).
@@ -31,12 +34,16 @@
  *   A term that already has a text keeps it unless the entry says "replace"; the replaced text
  *   is kept in the term's _gtm_drop_prev_desc meta.
  * - stock[]: the stock of every product ("products": "all"), or of one product by "sku" or "id"
- *   (owner, 2026-11-27: every product to a stock of 2). Only the stock changes: stock management
- *   turns on with the given quantity, and WooCommerce derives in stock or out of stock from it.
- *   Texts, prices, categories and images stay as they are, unlike products[], which rewrites
- *   every field. What a product had before is kept in its _gtm_drop_prev_stock meta (JSON).
- *   Each product is read back from the database after the save, and a product whose stock other
- *   code changed back is reported with the plugins hooked into stock (live site, 2026-11-28).
+ *   (owner, 2026-11-27: every product to a stock of 2), but only where the product still has the
+ *   stock the entry expects to find ("expect": a quantity, or "unmanaged"). A product with any
+ *   other stock keeps it: the shop set it or an order lowered it (owner, 2026-11-30: two stock
+ *   packages had put back stock the admin had changed). An entry without "expect" changes
+ *   nothing. Only the stock changes: stock management turns on with the given quantity, and
+ *   WooCommerce derives in stock or out of stock from it. What a product had before is kept in
+ *   its _gtm_drop_prev_stock meta (JSON), which the Tools tab lists so that it can be put back
+ *   (Admin\PackageStock). Each product is read back from the database after the save, and a
+ *   product whose stock other code changed back is reported with the plugins hooked into stock
+ *   (live site, 2026-11-28).
  * - brands[]: the brand of one product, by "id" or "sku" and the brand's slug (SEO run,
  *   2026-11-28: three products had no brand, so their pages had none in the product markup and
  *   their brand pages did not list them). Only the brand changes. A product that has another
@@ -392,11 +399,14 @@ final class Drop {
 		$created = 0 === $id;
 
 		$product->set_name( sanitize_text_field( (string) $fa['title'] ) );
-		if ( $created && ! empty( $fa['slug'] ) ) {
-			$product->set_slug( sanitize_title( (string) $fa['slug'] ) );
+		if ( $created ) {
+			if ( ! empty( $fa['slug'] ) ) {
+				$product->set_slug( sanitize_title( (string) $fa['slug'] ) );
+			}
+			// A product that exists keeps the status and visibility the shop gave it.
+			$product->set_status( 'publish' );
+			$product->set_catalog_visibility( 'visible' );
 		}
-		$product->set_status( 'publish' );
-		$product->set_catalog_visibility( 'visible' );
 		$product->set_sku( $sku );
 		$product->set_description( wp_kses_post( (string) ( $fa['content'] ?? '' ) ) );
 		$product->set_short_description( wp_kses_post( (string) ( $fa['excerpt'] ?? '' ) ) );
@@ -405,8 +415,13 @@ final class Drop {
 		if ( $cats ) {
 			$product->set_category_ids( $cats );
 		}
-		self::apply_stock( $product, (array) ( $p['stock'] ?? [] ) );
-		self::apply_price( $product, (array) ( $p['price'] ?? [] ) );
+		// Price and stock only for a new product. Once it exists, the dashboard (stock, currency
+		// price) and the orders (stock) own them: a package that wrote them again put back what
+		// the admin had changed (owner, 2026-11-30).
+		if ( $created ) {
+			self::apply_stock( $product, (array) ( $p['stock'] ?? [] ) );
+			self::apply_price( $product, (array) ( $p['price'] ?? [] ) );
+		}
 
 		foreach ( [
 			'subtitle'  => ProductExtras::META_SUBTITLE,
@@ -478,7 +493,7 @@ final class Drop {
 			'id'     => $id,
 			'sku'    => $sku,
 			'title'  => (string) $fa['title'],
-			'action' => $created ? 'created' : 'updated',
+			'action' => $created ? 'created' : 'product_texts',
 			'url'    => (string) get_permalink( $id ),
 		];
 	}
@@ -889,13 +904,16 @@ final class Drop {
 	}
 
 	/**
-	 * Sets the stock of every product, or of one product (a stock[] entry).
+	 * Sets the stock of every product, or of one product (a stock[] entry), where it still has the
+	 * stock the entry expects.
 	 *
 	 * Simple products and variations hold stock; a variable parent, a grouped or an external
 	 * product has none of its own and is left alone. A product that already manages this quantity
-	 * is not saved again, so its date stays as it is.
+	 * is not saved again, so its date stays as it is. A product whose stock is not the expected one
+	 * keeps it: the shop changed it, or an order lowered it, after the package was made.
 	 *
-	 * @param array  $s       Manifest entry: quantity, and "products": "all", or "sku", or "id".
+	 * @param array  $s       Manifest entry: quantity, "expect" (a quantity, or "unmanaged"), and
+	 *                        "products": "all", or "sku", or "id".
 	 * @param string $package Package name.
 	 * @return array<int,array> Result items, errors as [ 'error' => … ].
 	 */
@@ -906,6 +924,10 @@ final class Drop {
 		}
 		if ( ! is_int( $qty ) || $qty < 0 ) {
 			return [ [ 'error' => __( 'a stock entry needs a whole quantity of 0 or more.', 'gadgetim-core' ) ] ];
+		}
+		$expect = self::stock_expectation( $s['expect'] ?? null );
+		if ( null === $expect ) {
+			return [ [ 'error' => __( 'a stock entry must say which stock it expects to find ("expect": a quantity, or "unmanaged"), so that a stock the shop set is never overwritten; nothing was changed.', 'gadgetim-core' ) ] ];
 		}
 
 		$all = 'all' === ( $s['products'] ?? '' );
@@ -940,6 +962,7 @@ final class Drop {
 		$details = [];
 		$changed = 0;
 		$same    = 0;
+		$kept    = 0;
 		$was_out = 0;
 		$failed  = 0;
 		self::quiet_stock_mail( true );
@@ -971,12 +994,22 @@ final class Drop {
 				}
 				continue;
 			}
+			if ( ! self::stock_matches( $before, $expect ) ) {
+				// Not the stock the package was made for: the shop or an order changed it. It stays.
+				++$kept;
+				$line      = sprintf( '#%d kept %s %s', $id, self::stock_words( $before ), (string) $before['status'] );
+				$details[] = $line;
+				if ( ! $all ) {
+					$items[] = self::stock_item( $product, 'stock_kept', $qty ) + [ 'details' => [ $line ] ];
+				}
+				continue;
+			}
 			if ( $shown['quantity'] !== $before['quantity'] || $shown['status'] !== $before['status'] ) {
 				$before['shown'] = $shown;
 			}
 			$product->set_manage_stock( true );
 			$product->set_stock_quantity( $qty );
-			$product->update_meta_data( self::META_PREV_STOCK, (string) wp_json_encode( $before + [ 'package' => $package, 'time' => time() ] ) );
+			$product->update_meta_data( self::META_PREV_STOCK, (string) wp_json_encode( $before + [ 'set' => $qty, 'package' => $package, 'time' => time() ] ) );
 			$thrown = null;
 			try {
 				$saved = (int) $product->save();
@@ -1012,7 +1045,7 @@ final class Drop {
 			if ( 'outofstock' === $before['status'] ) {
 				++$was_out;
 			}
-			$line      = sprintf( '#%d %s %s -> %d', $id, true === $before['manage'] ? (string) (int) $before['quantity'] : 'unmanaged', $before['status'], $qty );
+			$line      = sprintf( '#%d %s %s -> %d', $id, self::stock_words( $before ), $before['status'], $qty );
 			$details[] = $line;
 			if ( ! $all ) {
 				$items[] = self::stock_item( $product, 'stock', $qty ) + [ 'details' => [ $line ] ];
@@ -1038,12 +1071,60 @@ final class Drop {
 				'quantity' => $qty,
 				'changed'  => $changed,
 				'same'     => $same,
+				'kept'     => $kept,
 				'was_out'  => $was_out,
 				'failed'   => $failed,
 				'details'  => $details,
 			];
 		}
 		return $items;
+	}
+
+	/**
+	 * The stock a stock[] entry expects to find: a managed quantity, or no stock management.
+	 *
+	 * @param mixed $expect "expect" of the entry: a whole number of 0 or more, or "unmanaged".
+	 * @return array{manage:bool,quantity:?int}|null Null when missing or not understood.
+	 */
+	public static function stock_expectation( mixed $expect ): ?array {
+		if ( is_string( $expect ) && 'unmanaged' === strtolower( trim( $expect ) ) ) {
+			return [
+				'manage'   => false,
+				'quantity' => null,
+			];
+		}
+		if ( is_string( $expect ) && ctype_digit( $expect ) ) {
+			$expect = (int) $expect;
+		}
+		if ( is_int( $expect ) && $expect >= 0 ) {
+			return [
+				'manage'   => true,
+				'quantity' => $expect,
+			];
+		}
+		return null;
+	}
+
+	/**
+	 * Whether a product's stored stock is the one a stock[] entry expects.
+	 *
+	 * @param array $before { manage, quantity, status } as stored.
+	 * @param array $expect From stock_expectation().
+	 */
+	public static function stock_matches( array $before, array $expect ): bool {
+		if ( ! $expect['manage'] ) {
+			return true !== $before['manage'];
+		}
+		return true === $before['manage'] && null !== $before['quantity'] && (int) $before['quantity'] === $expect['quantity'];
+	}
+
+	/**
+	 * A stored stock in the log's words: the quantity, or "unmanaged".
+	 *
+	 * @param array $before { manage, quantity }.
+	 */
+	private static function stock_words( array $before ): string {
+		return true === $before['manage'] ? (string) (int) $before['quantity'] : 'unmanaged';
 	}
 
 	/**
@@ -1211,12 +1292,13 @@ final class Drop {
 	private static array $stock_hooks = [];
 
 	/**
-	 * While a package sets stock, WooCommerce sends no "low in stock" or "out of stock" e-mail. The
+	 * While a package sets stock (or the Tools tab puts an earlier stock back, Admin\PackageStock),
+	 * WooCommerce sends no "low in stock" or "out of stock" e-mail. The
 	 * shop's low-stock threshold is 2 (2026-11-27), so a stock of 2 is "low": a package is not a
 	 * sale, and one e-mail per product would only fill the shop's inbox. WooCommerce 11.3 checks
 	 * the threshold only for stock that orders change; other versions check it on every change.
 	 */
-	private static function quiet_stock_mail( bool $quiet ): void {
+	public static function quiet_stock_mail( bool $quiet ): void {
 		if ( $quiet ) {
 			add_filter( 'woocommerce_should_send_low_stock_notification', [ self::class, 'no_stock_mail' ], PHP_INT_MAX );
 			add_filter( 'woocommerce_should_send_no_stock_notification', [ self::class, 'no_stock_mail' ], PHP_INT_MAX );
@@ -1619,7 +1701,7 @@ final class Drop {
 			$lines[] = '  ' . $i['action'] . ' #' . $i['id'] . ( '' !== $sku ? ' ' . $sku : '' )
 				. ( isset( $i['files'] ) ? ' files=' . (int) $i['files'] : '' )
 				. ( isset( $i['quantity'] ) ? ' quantity=' . (int) $i['quantity'] : '' )
-				. ( isset( $i['changed'] ) ? ' changed=' . (int) $i['changed'] . ' same=' . (int) ( $i['same'] ?? 0 ) . ' was_out=' . (int) ( $i['was_out'] ?? 0 ) . ' failed=' . (int) ( $i['failed'] ?? 0 ) : '' )
+				. ( isset( $i['changed'] ) ? ' changed=' . (int) $i['changed'] . ' same=' . (int) ( $i['same'] ?? 0 ) . ' kept=' . (int) ( $i['kept'] ?? 0 ) . ' was_out=' . (int) ( $i['was_out'] ?? 0 ) . ' failed=' . (int) ( $i['failed'] ?? 0 ) : '' )
 				. ( isset( $i['brand'] ) ? ' brand=' . $i['brand'] : '' )
 				. ( isset( $i['field'] ) ? ' field=' . $i['field'] : '' )
 				. ' ' . $i['url'];
@@ -1646,36 +1728,42 @@ final class Drop {
 				'stock'      => sprintf( __( 'stock set to %d', 'gadgetim-core' ), (int) ( $i['quantity'] ?? 0 ) ),
 				/* translators: %d: stock quantity */
 				'stock_same' => sprintf( __( 'unchanged: the stock was already %d', 'gadgetim-core' ), (int) ( $i['quantity'] ?? 0 ) ),
+				'stock_kept' => __( 'unchanged: it keeps the stock the shop or an order gave it', 'gadgetim-core' ),
 				/* translators: 1: stock quantity, 2: number of products changed, 3: how many of them were out of stock, 4: products that already had this stock */
 				default      => (int) ( $i['failed'] ?? 0 ) > 0
 					/* translators: 1: stock quantity, 2: number of products changed, 3: how many of them were out of stock, 4: products that already had this stock, 5: products whose stock could not be set */
 					? sprintf( __( 'stock set to %1$d for %2$d products, %3$d of which were out of stock; %4$d already had this stock; %5$d could not be changed (reasons below)', 'gadgetim-core' ), (int) ( $i['quantity'] ?? 0 ), (int) ( $i['changed'] ?? 0 ), (int) ( $i['was_out'] ?? 0 ), (int) ( $i['same'] ?? 0 ), (int) $i['failed'] )
 					: sprintf( __( 'stock set to %1$d for %2$d products, %3$d of which were out of stock; %4$d already had this stock', 'gadgetim-core' ), (int) ( $i['quantity'] ?? 0 ), (int) ( $i['changed'] ?? 0 ), (int) ( $i['was_out'] ?? 0 ), (int) ( $i['same'] ?? 0 ) ),
 			};
+			if ( 'stock_all' === $action && (int) ( $i['kept'] ?? 0 ) > 0 ) {
+				/* translators: %d: number of products */
+				$label .= sprintf( __( '; %d kept the stock the shop or an order gave them', 'gadgetim-core' ), (int) $i['kept'] );
+			}
 			return str_starts_with( get_user_locale(), 'fa' ) ? Digits::for_lang( $label, 'fa', false ) : $label;
 		}
 		return match ( $action ) {
-			'created'      => __( 'added', 'gadgetim-core' ),
-			'image'        => __( 'featured image added', 'gadgetim-core' ),
-			'kept'         => __( 'kept: the page already has a featured image', 'gadgetim-core' ),
+			'created'       => __( 'added', 'gadgetim-core' ),
+			'product_texts' => __( 'texts updated; the price and stock the shop set were kept', 'gadgetim-core' ),
+			'image'         => __( 'featured image added', 'gadgetim-core' ),
+			'kept'          => __( 'kept: the page already has a featured image', 'gadgetim-core' ),
 			/* translators: %d: number of files */
-			'restored'     => sprintf( __( 'image files put back: %d', 'gadgetim-core' ), (int) ( $i['files'] ?? 0 ) ),
-			'present'      => __( 'nothing to put back: the files are in place', 'gadgetim-core' ),
-			'kept_text'    => __( 'kept: the page exists and the package does not replace it', 'gadgetim-core' ),
-			'term'         => __( 'introduction text added', 'gadgetim-core' ),
+			'restored'      => sprintf( __( 'image files put back: %d', 'gadgetim-core' ), (int) ( $i['files'] ?? 0 ) ),
+			'present'       => __( 'nothing to put back: the files are in place', 'gadgetim-core' ),
+			'kept_text'     => __( 'kept: the page exists and the package does not replace it', 'gadgetim-core' ),
+			'term'          => __( 'introduction text added', 'gadgetim-core' ),
 			/* translators: %s: brand name */
-			'brand'        => sprintf( __( 'brand set to %s', 'gadgetim-core' ), (string) ( $i['brand'] ?? '' ) ),
+			'brand'         => sprintf( __( 'brand set to %s', 'gadgetim-core' ), (string) ( $i['brand'] ?? '' ) ),
 			/* translators: %s: field and language, e.g. specs/fa */
-			'text'         => sprintf( __( 'text corrected: %s', 'gadgetim-core' ), (string) ( $i['field'] ?? '' ) ),
+			'text'          => sprintf( __( 'text corrected: %s', 'gadgetim-core' ), (string) ( $i['field'] ?? '' ) ),
 			/* translators: %s: brand name */
-			'brand_same'   => sprintf( __( 'unchanged: the brand was already %s', 'gadgetim-core' ), (string) ( $i['brand'] ?? '' ) ),
-			'term_kept'    => __( 'kept: the category already has a text', 'gadgetim-core' ),
+			'brand_same'    => sprintf( __( 'unchanged: the brand was already %s', 'gadgetim-core' ), (string) ( $i['brand'] ?? '' ) ),
+			'term_kept'     => __( 'kept: the category already has a text', 'gadgetim-core' ),
 			/* translators: 1: old version, 2: new version */
-			'code_updated' => sprintf( __( 'updated from %1$s to %2$s', 'gadgetim-core' ), (string) ( $i['from'] ?? '' ), (string) ( $i['to'] ?? '' ) ),
+			'code_updated'  => sprintf( __( 'updated from %1$s to %2$s', 'gadgetim-core' ), (string) ( $i['from'] ?? '' ), (string) ( $i['to'] ?? '' ) ),
 			/* translators: %s: version number */
-			'code_same'    => sprintf( __( 'already version %s', 'gadgetim-core' ), (string) ( $i['to'] ?? '' ) ),
-			'queued'       => __( 'content package: imported right after this', 'gadgetim-core' ),
-			default        => __( 'updated', 'gadgetim-core' ),
+			'code_same'     => sprintf( __( 'already version %s', 'gadgetim-core' ), (string) ( $i['to'] ?? '' ) ),
+			'queued'        => __( 'content package: imported right after this', 'gadgetim-core' ),
+			default         => __( 'updated', 'gadgetim-core' ),
 		};
 	}
 
@@ -1753,7 +1841,29 @@ final class Drop {
 			echo '</li>';
 		}
 		echo '</ul>';
+		self::package_stock_line();
 		echo '<p style="color:#646970;margin-bottom:0">' . esc_html__( 'Every line is also kept in wp-content/gadgetim-drop/log.txt.', 'gadgetim-core' ) . '</p>';
+	}
+
+	/**
+	 * In the dashboard box: how many products still have a stock a package set, with a link to the
+	 * Tools list where their earlier stock can be put back (administrators only, like the Tools tab).
+	 */
+	private static function package_stock_line(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! class_exists( Admin\PackageStock::class ) ) {
+			return;
+		}
+		$count = count( Admin\PackageStock::rows() );
+		if ( $count <= 0 ) {
+			return;
+		}
+		/* translators: %d: number of products */
+		$text = sprintf( _n( '%d product still has the stock a Gadgetim stock package set.', '%d products still have the stock a Gadgetim stock package set.', $count, 'gadgetim-core' ), $count );
+		if ( str_starts_with( get_user_locale(), 'fa' ) ) {
+			$text = Digits::for_lang( $text, 'fa', false );
+		}
+		echo '<p style="margin:0 0 10px;padding:8px 10px;background:#fcf9e8;border-inline-start:3px solid #dba617">' . esc_html( $text ) . ' ';
+		echo '<a href="' . esc_url( Admin\PackageStock::url() ) . '">' . esc_html__( 'See the stock each one had before, and put it back', 'gadgetim-core' ) . '</a></p>';
 	}
 
 	/**

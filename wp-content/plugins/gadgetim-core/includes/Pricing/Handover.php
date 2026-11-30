@@ -12,7 +12,8 @@
  *
  * The plugin names currencies after its rate source (Persian names such as «درهم امارات»), and
  * those names exist only once it has fetched rates, so the copy waits until the dirham is in
- * its list. Products priced later (e.g. by a product package) are picked up the same way.
+ * its list. Products priced later (e.g. by a product package) are picked up the same way. A
+ * product the plugin already has any currency setting for is never copied again (copy()).
  *
  * @package Gadgetim\Core
  */
@@ -111,7 +112,14 @@ final class Handover {
 	}
 
 	/**
-	 * Copies every product (and variation) with a Gadgetim currency price and no plugin price yet.
+	 * Copies every product (and variation) with a Gadgetim currency price that the plugin has
+	 * never stored a currency setting for.
+	 *
+	 * Once the plugin has a row for a product (this copy, a package, or the product screen, which
+	 * stores the currency switch on every save), the copy never touches it again: the admin's own
+	 * currency price, an emptied one, or currency pricing switched off all stay as they are
+	 * (owner, 2026-11-30: a currency price the admin had changed came back; until 1.10.0 an
+	 * emptied plugin price was filled again from the old Gadgetim value).
 	 *
 	 * @return array{copied:int, waiting:array<string,int>, names:array<string,string>}
 	 */
@@ -125,12 +133,12 @@ final class Handover {
 				 JOIN {$wpdb->postmeta} c ON c.post_id = p.ID AND c.meta_key = %s
 				 JOIN {$wpdb->postmeta} r ON r.post_id = p.ID AND r.meta_key = %s
 				 LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = %s
-				 LEFT JOIN {$wpdb->postmeta} x ON x.post_id = p.ID AND x.meta_key = %s
 				 WHERE p.post_type IN ('product', 'product_variation') AND c.meta_value <> '' AND r.meta_value <> ''
-				   AND ( x.meta_value IS NULL OR x.meta_value = '' )",
+				   AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} x WHERE x.post_id = p.ID AND x.meta_key IN ( %s, %s ) )",
 				Meta::CURRENCY,
 				Meta::BASE_REGULAR,
 				Meta::BASE_SALE,
+				self::META['enabled'],
 				self::META['regular']
 			)
 		);

@@ -83,7 +83,10 @@ foreach ( array_slice( $argv, 2 ) as $dir ) {
 		'brand'        => (string) ( $l['brand'] ?? '' ),
 		// "copy" when the client's text says the product is not original (gadgetim-core 1.5.0).
 		'authenticity' => 'copy' === ( $l['authenticity'] ?? '' ) ? 'copy' : 'original',
-		'stock'        => isset( $l['stock_quantity'] ) ? [ 'quantity' => (int) $l['stock_quantity'] ] : [ 'status' => 'instock' ],
+		// A new product starts with a counted stock, so that orders lower it (owner, 2026-11-27: every
+		// product to 2; 2026-11-30: a purchase must lower the stock). The live site sets price and
+		// stock only when it creates the product; an existing SKU keeps the shop's (gadgetim-core 1.10.0).
+		'stock'        => [ 'quantity' => isset( $l['stock_quantity'] ) ? (int) $l['stock_quantity'] : 2 ],
 		'images'       => $images,
 		'fa'           => $text( $l['fa'] ),
 		'translations' => $translations,
