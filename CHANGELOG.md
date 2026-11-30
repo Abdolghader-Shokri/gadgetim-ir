@@ -7,6 +7,29 @@ Every delivery of the plugin and the theme to the live site is a numbered releas
 
 The release steps are in the README, under "Release". The newest release comes first.
 
+## 1.10.0 — 2026-11-30
+
+Packages never overwrite a stock or a price the shop set (owner, 2026-11-30: «وقتی ادمین خودش موجودی یا قیمت ارزی محصولی رو عوض میکنه، بعد از اینکه بروزرسانی تو رو آپلود میکنم انگار دوباره اطلاعاتش برمیگرده»). The admin may change stock by hand, and a purchase must lower it by itself.
+
+What overwrote the shop's values (reproduced on a scratch copy of the site at 1.9.0, where all five of the shop's changes came back):
+- the stock package of 2026-11-28 (in the 1.8.0 update) set every product to 2 again, including stock the admin had changed and stock an order had lowered after the 2026-11-27 package;
+- a re-delivered product (`products[]` with a SKU that exists, as in the 1.5.0 update) wrote its price, stock, status and visibility again;
+- with the currency pricing plugin active, the dashboard copy (`Pricing\Handover`) filled an emptied currency price again from the old Gadgetim price and switched currency pricing back on.
+
+**Stock packages (fix).** Every `stock[]` entry must now say which stock it expects to find: `"expect": N` (a managed quantity) or `"expect": "unmanaged"`. Only a product that still has that stock changes. Any other product keeps its stock, because the shop set it or an order lowered it, and its line says "unchanged: it keeps the stock the shop or an order gave it". The "all products" line counts them. An entry without `expect` changes nothing. The record in `_gtm_drop_prev_stock` now also holds the quantity the package set (`set`). `tools/build-content-drop.php` refuses a stock row without `expect`.
+
+**Re-delivered products (fix).** `products[]` sets the price, stock, status and visibility only when it creates a product. A product that exists gets its texts, specs, categories, brand and translations, and keeps the rest; its line says "texts updated; the price and stock the shop set were kept". New products from `tools/build-product-drop.php` now start with a counted stock of 2 (or the quantity in the client's text), so orders lower it.
+
+**Currency prices (fix).** `Pricing\Handover::copy()` hands a product over to the currency pricing plugin only when the plugin has no currency setting at all for it. A product the plugin already has (handed over before, saved on the product screen, or set by a package) is never copied again. An emptied currency price stays empty, and currency pricing switched off stays off.
+
+**Stock set by packages (new).** Tools → «موجودی‌هایی که بسته‌های گجتیم گذاشته‌اند» lists every product whose stock a stock package set and that nobody has changed since, with the stock it had just before the package. The shop ticks the products whose earlier stock was right and puts it back (saved through WooCommerce, without stock e-mails). A product changed since the package is not listed, because its newer stock is the right one. The «بسته‌های گجتیم» dashboard box says how many products are on the list and links to it.
+
+**Shipped orders (fix).** An order moved straight from Pending to Shipped lowers the stock, as Processing, On hold and Completed do. WooCommerce's own "stock reduced" flag on the order keeps it to once.
+
+Tested:
+- On a scratch copy at 1.9.0 (live state of 2026-11-30), the five shop changes were made: stock 5, stock 0, one order, an emptied currency price and a raised one. The packages the live site received (the 2026-11-28 stock package and a re-delivered product), plus the dashboard currency copy, then overwrote all five. Through the 1.10.0 update package, the same packages left all five as the shop set them.
+- `tests/Import/ShopValuesTest.php` on the scratch copy: an entry without `expect`, a kept stock, an expected stock changed, a re-delivered product, an emptied currency price, the list and putting a stock back, and an order moved to Shipped.
+
 ## 1.9.0 — 2026-11-29
 
 Product texts can be corrected one sentence at a time, and every buying guide is linked from the home page again.

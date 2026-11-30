@@ -21,6 +21,7 @@ final class Module {
 	public static function register(): void {
 		if ( is_admin() ) {
 			Admin\ImportTool::register();
+			Admin\PackageStock::register();
 		}
 		Drop::register();
 	}

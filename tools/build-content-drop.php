@@ -22,10 +22,13 @@
  * - "translations": false on a row ships the Persian texts only. The live site writes every en/ar
  *   field a package carries, so a row whose translations were not worked on leaves them out
  *   (SEO run, 2026-11-26: Local holds en/ar category texts that were never checked against live).
- * - stock: copied into the package as it is, for example [ { "products": "all", "quantity": 2 } ]
- *   (owner, 2026-11-27: every product to a stock of 2), or { "sku": "…", "quantity": N } for one
- *   product. The live site changes only the stock: texts, prices and categories stay. A list may
- *   hold stock alone.
+ * - stock: copied into the package as it is, for example [ { "products": "all", "quantity": 2,
+ *   "expect": "unmanaged" } ] (owner, 2026-11-27: every product to a stock of 2), or { "sku": "…",
+ *   "quantity": N, "expect": M } for one product. "expect" is required: the live site changes only
+ *   a product that still has that stock (a quantity, or "unmanaged"), so a stock the shop set or
+ *   an order lowered is never overwritten (owner, 2026-11-30; gadgetim-core 1.10.0 refuses a row
+ *   without it). Only the stock changes: texts, prices and categories stay. A list may hold stock
+ *   alone. The shop owns stock: ship a row only when the owner asks for one.
  * - brands: Local product IDs and the brand each gets, for example [ { "id": 613, "brand": "jbl" } ]
  *   (SEO run, 2026-11-28). The product's slug travels with the entry as a guard, so the live site
  *   refuses a different product at that ID; "replace": true swaps a brand the product has.
@@ -180,8 +183,14 @@ $stock = [];
 foreach ( (array) ( $want['stock'] ?? [] ) as $n => $row ) {
 	$qty    = is_array( $row ) ? ( $row['quantity'] ?? null ) : null;
 	$target = is_array( $row ) && ( 'all' === ( $row['products'] ?? '' ) || '' !== (string) ( $row['sku'] ?? '' ) || (int) ( $row['id'] ?? 0 ) > 0 );
+	$expect = is_array( $row ) ? ( $row['expect'] ?? null ) : null;
+	$known  = 'unmanaged' === $expect || ( is_int( $expect ) && $expect >= 0 );
 	if ( ! is_int( $qty ) || $qty < 0 || ! $target ) {
 		$problems[] = "stock[$n]: needs a whole quantity of 0 or more, and \"products\": \"all\", a sku or an id";
+		continue;
+	}
+	if ( ! $known ) {
+		$problems[] = "stock[$n]: needs \"expect\", the stock the product has now on the live site (a whole quantity, or \"unmanaged\"); the live site never overwrites a stock the shop set";
 		continue;
 	}
 	$stock[] = $row;

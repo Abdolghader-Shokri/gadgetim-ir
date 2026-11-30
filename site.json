@@ -19,7 +19,7 @@
     "shown_in": "IRT (Toman), computed by the Currency Pricing for WooCommerce plugin (currency-rates-scraper) from its live rate; gadgetim-core PricingHandover copies the AED base into _crs_* fields",
     "rest_field": "gadgetim_pricing { currency, base_regular, base_sale }"
   },
-  "default_stock": "in stock without quantity management, unless the product's text file gives a quantity",
+  "default_stock": "a counted stock of 2 (owner, 2026-11-27), or the quantity in the product's text file, so that orders lower it (owner, 2026-11-30). Once a product exists its price and stock belong to the shop: packages never change them (gadgetim-core 1.10.0).",
   "shipping": "Tipax, Dakapost, Post Pishtaz; pay on delivery (پس‌کرایه), no free shipping",
   "warranty": "authenticity guarantee and 7-day condition check (گارانتی اصالت کالا و تست سلامت ۷ روزه); a fake or faulty item can be returned within 7 days on every order, whether or not the shopper picks the warranty option at checkout (owner, 2026-11-12)",
   "image_format": {
