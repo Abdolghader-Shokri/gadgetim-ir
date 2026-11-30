@@ -48,6 +48,8 @@ final class ShopValuesTest extends TestCase {
 		if ( 'yes' !== get_option( 'woocommerce_manage_stock' ) ) {
 			throw new RuntimeException( 'WooCommerce stock management is off on this site.' );
 		}
+		// The test orders must never e-mail anybody.
+		add_filter( 'pre_wp_mail', '__return_false', PHP_INT_MAX );
 	}
 
 	protected function tearDownSuite(): void {
