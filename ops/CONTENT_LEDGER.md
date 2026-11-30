@@ -20,6 +20,8 @@ Before creating a page, search this file and the site's page list; if a page alr
 
 | Keyword (main) | Intent | URL | Type | Date | Status | Notes |
 |---|---|---|---|---|---|---|
+| پایه نگهدارنده گوشی (+ پایه نگهدارنده تبلت، پایه نگهدارنده گوشی رومیزی، استند موبایل) | transactional, buying advice in the snippets | /product-category/پایه-نگهدارنده-گوشی/ | category text | 2026-11-30 | improve | the text was empty; Porodo PD-HSM20-BK floor stand and HS30 MagLock (in 116) from official pages; no case/ring compatibility (not stated by Porodo); no 360 (Porodo: full axis rotation) |
+| مچ بند هوشمند پرودو (+ مچ بند هوشمند، بهترین مچ بند هوشمند ورزشی) | transactional, model-led | /product-category/مچ-بند-هوشمند/ | category text | 2026-11-30 | improve | improved: 11-row TrackFit X vs Pro table, 4 new FAQ; TrackFit X has no screen and a Pogo-pin charger; «ساعت هوشمند» (58) shows the same two bands and is not targeted |
 | واترجت دندان (+ مسواک برقی، واترجت دندان چیست، قیمت مناسب، گرین لاین) | mixed: shop categories + «چیست / روش استفاده» clinic articles | /product-category/زیبایی-و-سلامت/لوازم-برقی-شخصی/مسواک-برقی/ | category text | 2026-11-29 | published (live since the 1.9.0 upload, checked 2026-11-30: text and 4 FAQ) | the text was empty; ADA/NHS/Cochrane only: a water flosser does not replace brushing, evidence low to very low, ADA names braces and bridges (not implants), no ADA Seal found for either model; #703's 38 min unverified, left out |
 | اینورتر ماشین (+ مبدل برق خودرو، اینورتر ماشین چیست، فندکی، به ۲۲۰) | mostly transactional | /product-category/لوازم-جانبی-خودرو/اینورتر-و-مبدل-برق/ | category text | 2026-11-29 | published (live since the 1.9.0 upload, checked 2026-11-30: text and 4 FAQ) | the text was empty; socket limits only from official manuals (Mazda CX-5 and Nissan Qashqai 120 W, Kia 10/15 A, some Hyundai/Genesis under 180 W), so 200 W is never usable on the socket; GC-200 waveform not declared |
 | انکر / هندزفری انکر (+ r50i، r50i nc، r60i nc، لیبرتی ۴ پرو، ساندکور) | transactional + comparison | /برند/anker/ | brand text | 2026-11-28 | published | the text was empty; 4 Soundcore models with official figures. «R50i NC» is officially "P30i/R50i NC" (A3959) and «R50i» is "P20i/R50i/P25i" (A3949). Anker's 18-month warranty covers authorised resellers only; anker.com/verify code check |
@@ -57,6 +59,44 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 ## Daily runs
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
+
+### 2026-11-30 (fifth run)
+
+The run started with a bug the owner reported: «وقتی ادمین خودش موجودی یا قیمت ارزی محصولی رو عوض میکنه، بعد از اینکه بروزرسانی تو رو آپلود میکنم انگار دوباره اطلاعاتش برمیگرده». It was fixed in 1.10.0 and 1.10.1; see `ops/DAILY_REPORT_2026-11-30.md`. From now on, no package changes a product's price or stock unless the owner asks, and then only with an `expect` guard.
+
+Inputs:
+- Still no Search Console export (need #5).
+- Demand comes from the keyword bank (190 phrases with «مچ بند هوشمند», 214 with «پایه نگهدارنده»), Google's live autocomplete (fa/IR) and the live results page (hl=fa, gl=ir), all read today. No search volume is available, and none is estimated.
+- Neither keyword had a row here.
+
+| Keyword | Intent (Google, 11-30) | Decision | URL | Status |
+|---|---|---|---|---|
+| پایه نگهدارنده گوشی (+ پایه نگهدارنده تبلت، پایه نگهدارنده گوشی رومیزی، استند موبایل) | transactional: shop category pages (digikala, technolife, torob, hilatel, snappshop, emalls) whose snippets lead with how to choose (size and weight, sturdy material, angle and height), plus two buying-guide articles | **improve** the category «پایه نگهدارنده گوشی», which had no text: floor or desk, a table of the two Porodo stands, how to choose, FAQ | /product-category/پایه-نگهدارنده-گوشی/ | improve |
+| مچ بند هوشمند پرودو (+ مچ بند هوشمند، بهترین مچ بند هوشمند ورزشی) | transactional, model-led: product pages of many Porodo TrackFit models (screenless TrackFit PDSB1062, TrackFit Evo, TrackFit Arc) on digikala, snappshop, torob and shops | **improve** the category «مچ‌بند هوشمند» (text since 11-16, client report E0102): a comparison table of the two bands the shop sells, the TrackFit name, four more FAQ | /product-category/مچ-بند-هوشمند/ | improve |
+
+Rejected today:
+- «تجهیزات استودیو»: autocomplete is music and film studios; the shop has two lavalier mics and one light.
+- «تراول ماگ»: the results are Stanley-type travel mugs; the shop has a self-stirring mug and a smart-scale cup.
+- «ساعت هوشمند»: the category holds the same two fitness bands as «مچ‌بند هوشمند»; no watch to answer the query.
+
+Also on 11-30:
+- Category 61: a new text (566 words, 4 FAQ). Two Porodo stands from the official pages: PD-HSM20-BK floor stand (45 to 165 cm, 5.5 to 12.9 in, "full axis rotation", never "360") and PD-HSM30-BK "HS30 MagLock" (20 N52 magnets, 4500 Gauss, zinc alloy, multi-angle, foldable). Case and ring compatibility is not on Porodo's page, so it is not claimed. HS30 sits in category 116; the owner may also tick 61 for it.
+- Category 69: 260 words and 1 FAQ became 607 words and 5 FAQ, with an 11-row table. **TrackFit X (PDMB1062) has no screen** (Porodo: "screen-free", Arabic «بدون شاشة»; the English title's "with Display App" is wrong) and a Pogo-pin charger. TrackFit Pro (PDS18) has an LCD screen. The old text had said both show notifications and both use a magnetic charger; both claims are gone.
+- Father's Day guide (Local 6441, live 6415): «۳۶۰ درجه» became Porodo's own wording (twice), plus a link to 61. Mother's Day guide (6427, live 6403): a link to 69.
+- Pipeline: official facts (`<scratchpad>/seo1130/facts-research.md`; porodo.net is behind Cloudflare, so the facts come from Google's verbatim snippets of porodo.net URLs; no PDF opened), then written here, then an independent review (1 high, 3 medium, 11 low; all fixed).
+- Before replacing, the two guides and term 69 were checked against live: equal.
+
+Delivery: `release/deploy/gadgetim-update-1.10.1-2026-11-30.zip` (sha256 5b9bdb55…). It carries plugin and theme 1.10.1 (the stock and price fix, see `ops/DAILY_REPORT_2026-11-30.md`) and `content-2026-11-30.zip`:
+- posts live 6415 and 6403, replaced;
+- term 61, filled if empty;
+- term 69, replaced.
+
+Tested on a fresh scratch copy at 1.9.0 with the shop's own changes (stock 5, stock 0, an emptied currency price), using a Local-ID variant of the posts:
+- 1.9.0 to 1.10.1 took 14.6 s, with no errors;
+- content: 4 items, 0 errors;
+- the 4 texts equal Local by MD5;
+- the 3 shop values were kept, also after a dashboard visit;
+- the box said «انجام شد».
 
 ### 2026-11-29 (fourth run)
 
