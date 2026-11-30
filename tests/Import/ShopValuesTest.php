@@ -255,6 +255,16 @@ final class ShopValuesTest extends TestCase {
 		$this->assertTrue( isset( $rows[ $still->get_id() ] ), 'a product still at the package stock is listed' );
 		$this->assertFalse( isset( $rows[ $changed->get_id() ] ), 'a product changed since is not listed' );
 
+		$groups = PackageStock::groups(
+			[
+				[ 'id' => 1, 'package' => 'stock-a.zip', 'time' => 100 ],
+				[ 'id' => 2, 'package' => 'stock-b.zip', 'time' => 200 ],
+				[ 'id' => 3, 'package' => 'stock-a.zip', 'time' => 100 ],
+			]
+		);
+		$this->assertSame( [ 'stock-b.zip', 'stock-a.zip' ], array_column( $groups, 'package' ), 'one group per package, the newest first' );
+		$this->assertCount( 2, $groups[1]['rows'] );
+
 		$result = PackageStock::restore( [ $still->get_id(), $changed->get_id() ] );
 		$this->assertCount( 1, $result['done'] );
 		$this->assertSame( 1, $result['skipped'] );
