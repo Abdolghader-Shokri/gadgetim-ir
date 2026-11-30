@@ -128,43 +128,81 @@ final class PackageStock {
 	}
 
 	/**
-	 * Custom tool UI: the list with a box per product, inside the nonce-protected admin-post form.
+	 * The listed products grouped by the package that set their stock, the newest package first. On
+	 * the live site most products were set by the 2026-11-27 package (the owner asked for a stock
+	 * of 2 everywhere) and about a third again by the 2026-11-28 one, which also replaced changes
+	 * the shop had made in between; a group per package lets the shop judge each one as a whole.
+	 *
+	 * @param array<int,array> $rows From rows().
+	 * @return array<int,array{package:string,time:int,rows:array<int,array>}>
+	 */
+	public static function groups( array $rows ): array {
+		$groups = [];
+		foreach ( $rows as $row ) {
+			$key = '' !== $row['package'] ? $row['package'] : '-';
+			if ( ! isset( $groups[ $key ] ) ) {
+				$groups[ $key ] = [
+					'package' => $key,
+					'time'    => 0,
+					'rows'    => [],
+				];
+			}
+			$groups[ $key ]['time']   = max( $groups[ $key ]['time'], (int) $row['time'] );
+			$groups[ $key ]['rows'][] = $row;
+		}
+		usort( $groups, static fn( array $a, array $b ): int => $b['time'] <=> $a['time'] );
+		return $groups;
+	}
+
+	/**
+	 * Custom tool UI: the list with a box per product, a group per package, inside the
+	 * nonce-protected admin-post form.
 	 *
 	 * @param array $tool Tool definition.
 	 */
 	public static function render_tool( array $tool ): void {
-		$rows = self::rows();
-		if ( ! $rows ) {
+		$groups = self::groups( self::rows() );
+		if ( ! $groups ) {
 			echo '<p class="description">' . esc_html__( 'No product has a stock that a Gadgetim package set and that nobody has changed since. Nothing to put back.', 'gadgetim-core' ) . '</p>';
 			return;
 		}
+		$fa = str_starts_with( get_user_locale(), 'fa' );
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="gtm-tool__form gtm-tool__form--stacked">
 			<input type="hidden" name="action" value="<?php echo esc_attr( Tools::ACTION ); ?>">
 			<input type="hidden" name="tool" value="<?php echo esc_attr( $tool['id'] ); ?>">
 			<?php wp_nonce_field( Tools::ACTION . '_' . $tool['id'] ); ?>
-			<div style="max-height:420px;overflow:auto;margin-bottom:8px">
-				<table class="widefat striped">
+			<p class="description"><?php esc_html_e( 'Each stock package is a group, the newest first. The box in a group\'s heading ticks every product of that package.', 'gadgetim-core' ); ?></p>
+			<div style="max-height:480px;overflow:auto;margin-bottom:8px">
+				<table class="widefat">
 					<thead>
 						<tr>
 							<td class="check-column"><input type="checkbox" onclick="for (const b of this.closest('table').querySelectorAll('tbody input[type=checkbox]')) { b.checked = this.checked; }" aria-label="<?php esc_attr_e( 'Tick all', 'gadgetim-core' ); ?>"></td>
 							<th><?php esc_html_e( 'Product', 'gadgetim-core' ); ?></th>
 							<th><?php esc_html_e( 'Stock before the package', 'gadgetim-core' ); ?></th>
 							<th><?php esc_html_e( 'Stock now', 'gadgetim-core' ); ?></th>
-							<th><?php esc_html_e( 'Package', 'gadgetim-core' ); ?></th>
 						</tr>
 					</thead>
-					<tbody>
-						<?php foreach ( $rows as $row ) : ?>
-							<tr>
-								<th scope="row" class="check-column"><input type="checkbox" name="<?php echo esc_attr( self::FIELD ); ?>[]" value="<?php echo esc_attr( (string) $row['id'] ); ?>"></th>
-								<td><a href="<?php echo esc_url( (string) get_edit_post_link( $row['id'] ) ); ?>"><?php echo esc_html( $row['title'] ); ?></a></td>
-								<td><?php echo esc_html( self::stock_text( $row['before'] ) ); ?></td>
-								<td><?php echo esc_html( self::stock_text( $row['now'] ) ); ?></td>
-								<td><?php echo esc_html( self::when( $row['time'] ) ); ?></td>
+					<?php foreach ( $groups as $group ) : ?>
+						<?php
+						/* translators: 1: date and time the package was applied, 2: number of products */
+						$heading = sprintf( __( 'Stock package of %1$s: %2$d products', 'gadgetim-core' ), self::when( $group['time'] ), count( $group['rows'] ) );
+						?>
+						<tbody>
+							<tr style="background:#f6f7f7">
+								<td class="check-column"><input type="checkbox" onclick="for (const b of this.closest('tbody').querySelectorAll('input[name]')) { b.checked = this.checked; }" aria-label="<?php echo esc_attr( $heading ); ?>"></td>
+								<th colspan="3"><strong><?php echo esc_html( $fa ? Digits::for_lang( $heading, 'fa', false ) : $heading ); ?></strong></th>
 							</tr>
-						<?php endforeach; ?>
-					</tbody>
+							<?php foreach ( $group['rows'] as $row ) : ?>
+								<tr>
+									<th scope="row" class="check-column"><input type="checkbox" name="<?php echo esc_attr( self::FIELD ); ?>[]" value="<?php echo esc_attr( (string) $row['id'] ); ?>"></th>
+									<td><a href="<?php echo esc_url( (string) get_edit_post_link( $row['id'] ) ); ?>"><?php echo esc_html( $row['title'] ); ?></a></td>
+									<td><?php echo esc_html( self::stock_text( $row['before'] ) ); ?></td>
+									<td><?php echo esc_html( self::stock_text( $row['now'] ) ); ?></td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					<?php endforeach; ?>
 				</table>
 			</div>
 			<p>

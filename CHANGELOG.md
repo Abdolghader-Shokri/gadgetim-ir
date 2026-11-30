@@ -7,6 +7,10 @@ Every delivery of the plugin and the theme to the live site is a numbered releas
 
 The release steps are in the README, under "Release". The newest release comes first.
 
+## 1.10.1 — 2026-11-30
+
+**Stock set by packages, grouped (fix).** On the live site the list will hold about 127 products: about 92 the 2026-11-27 package set (the owner asked for a stock of 2 everywhere), and about 35 the 2026-11-28 package set again, which also replaced what the shop had changed after the first one. In 1.10.0 they were one list in product order. Now each package is a group, the newest first, with its date and count in the heading. The heading's box ticks every product of that package, so the shop can judge a package as a whole. 1.10.0 was never delivered; the live site goes from 1.9.0 to 1.10.1.
+
 ## 1.10.0 — 2026-11-30
 
 Packages never overwrite a stock or a price the shop set (owner, 2026-11-30: «وقتی ادمین خودش موجودی یا قیمت ارزی محصولی رو عوض میکنه، بعد از اینکه بروزرسانی تو رو آپلود میکنم انگار دوباره اطلاعاتش برمیگرده»). The admin may change stock by hand, and a purchase must lower it by itself.
