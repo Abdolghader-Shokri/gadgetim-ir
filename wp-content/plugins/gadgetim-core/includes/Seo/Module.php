@@ -18,7 +18,9 @@ namespace Gadgetim\Core\Seo;
  * WooCommerce product markup), Robots (robots.txt rules for parameter URLs, low-value
  * archives), Sitemap (encoded <loc>, no author sitemap), ShareJpeg (JPEG copies of WebP
  * share images for link previews), IndexNow (changed URLs to Bing and the other engines),
- * Verification (Search Console ownership files kept from the old site).
+ * Verification (Search Console ownership files kept from the old site, and the verification tags
+ * the owner pastes on the SEO tab), TermModified (when a category or brand text last changed, for
+ * <lastmod> in the sitemaps).
  */
 final class Module {
 
@@ -34,5 +36,6 @@ final class Module {
 		ShareJpeg::register();
 		IndexNow::register();
 		Verification::register();
+		TermModified::register();
 	}
 }

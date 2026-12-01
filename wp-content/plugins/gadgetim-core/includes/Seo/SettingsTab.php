@@ -14,7 +14,7 @@ use Gadgetim\Core\Settings\Schema;
 
 /**
  * Settings paths: seo.home_title, seo.home_description (per language), seo.archive_titles,
- * seo.share_image_id, seo.same_as, seo.indexnow.
+ * seo.share_image_id, seo.same_as, seo.verify_google, seo.verify_bing, seo.indexnow.
  */
 final class SettingsTab {
 
@@ -96,6 +96,27 @@ final class SettingsTab {
 							'description' => __( 'One address per line (Instagram, Telegram channel, Aparat, LinkedIn …). Only profiles that belong to the store.', 'gadgetim-core' ),
 							'attrs'       => [ 'dir' => 'ltr' ],
 							'sanitize'    => [ self::class, 'sanitize_urls' ],
+						],
+					],
+				],
+				'verify'   => [
+					'label'       => __( 'Search Console and Bing Webmaster Tools', 'gadgetim-core' ),
+					'description' => __( 'Proves to Google and Bing that the site is yours, so you see which searches show it, at what position, and which pages are indexed. In Google Search Console add the property https://gadgetim.ir/ ("URL prefix"), choose the "HTML tag" method, paste the whole tag here, save, then press "Verify" in Search Console. Then submit the sitemap https://gadgetim.ir/wp-sitemap.xml there.', 'gadgetim-core' ),
+					'order'       => 35,
+					'fields'      => [
+						'seo.verify_google' => [
+							'type'        => 'text',
+							'label'       => __( 'Google Search Console verification tag', 'gadgetim-core' ),
+							'description' => __( 'The whole tag (<meta name="google-site-verification" …>) or only its code. Anything that is not a Google code is not saved.', 'gadgetim-core' ),
+							'attrs'       => [ 'dir' => 'ltr' ],
+							'sanitize'    => [ Verification::class, 'sanitize_google' ],
+						],
+						'seo.verify_bing'   => [
+							'type'        => 'text',
+							'label'       => __( 'Bing Webmaster Tools verification tag', 'gadgetim-core' ),
+							'description' => __( 'The whole tag (<meta name="msvalidate.01" …>) or only its code.', 'gadgetim-core' ),
+							'attrs'       => [ 'dir' => 'ltr' ],
+							'sanitize'    => [ Verification::class, 'sanitize_bing' ],
 						],
 					],
 				],
