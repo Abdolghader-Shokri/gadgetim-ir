@@ -20,8 +20,8 @@ Before creating a page, search this file and the site's page list; if a page alr
 
 | Keyword (main) | Intent | URL | Type | Date | Status | Notes |
 |---|---|---|---|---|---|---|
-| پایه نگهدارنده گوشی (+ پایه نگهدارنده تبلت، پایه نگهدارنده گوشی رومیزی، استند موبایل) | transactional, buying advice in the snippets | /product-category/پایه-نگهدارنده-گوشی/ | category text | 2026-11-30 | improve | the text was empty; Porodo PD-HSM20-BK floor stand and HS30 MagLock (in 116) from official pages; no case/ring compatibility (not stated by Porodo); no 360 (Porodo: full axis rotation) |
-| مچ بند هوشمند پرودو (+ مچ بند هوشمند، بهترین مچ بند هوشمند ورزشی) | transactional, model-led | /product-category/مچ-بند-هوشمند/ | category text | 2026-11-30 | improve | improved: 11-row TrackFit X vs Pro table, 4 new FAQ; TrackFit X has no screen and a Pogo-pin charger; «ساعت هوشمند» (58) shows the same two bands and is not targeted |
+| پایه نگهدارنده گوشی (+ پایه نگهدارنده تبلت، پایه نگهدارنده گوشی رومیزی، استند موبایل) | transactional, buying advice in the snippets | /product-category/پایه-نگهدارنده-گوشی/ | category text | 2026-11-30 | published (live since the 1.10.1 upload, checked 2026-12-02: text and FAQ) | the text was empty; Porodo PD-HSM20-BK floor stand and HS30 MagLock (in 116) from official pages; no case/ring compatibility (not stated by Porodo); no 360 (Porodo: full axis rotation) |
+| مچ بند هوشمند پرودو (+ مچ بند هوشمند، بهترین مچ بند هوشمند ورزشی) | transactional, model-led | /product-category/مچ-بند-هوشمند/ | category text | 2026-11-30 | published (live since the 1.10.1 upload, checked 2026-12-02: text and FAQ) | improved: 11-row TrackFit X vs Pro table, 4 new FAQ; TrackFit X has no screen and a Pogo-pin charger; «ساعت هوشمند» (58) shows the same two bands and is not targeted |
 | واترجت دندان (+ مسواک برقی، واترجت دندان چیست، قیمت مناسب، گرین لاین) | mixed: shop categories + «چیست / روش استفاده» clinic articles | /product-category/زیبایی-و-سلامت/لوازم-برقی-شخصی/مسواک-برقی/ | category text | 2026-11-29 | published (live since the 1.9.0 upload, checked 2026-11-30: text and 4 FAQ) | the text was empty; ADA/NHS/Cochrane only: a water flosser does not replace brushing, evidence low to very low, ADA names braces and bridges (not implants), no ADA Seal found for either model; #703's 38 min unverified, left out |
 | اینورتر ماشین (+ مبدل برق خودرو، اینورتر ماشین چیست، فندکی، به ۲۲۰) | mostly transactional | /product-category/لوازم-جانبی-خودرو/اینورتر-و-مبدل-برق/ | category text | 2026-11-29 | published (live since the 1.9.0 upload, checked 2026-11-30: text and 4 FAQ) | the text was empty; socket limits only from official manuals (Mazda CX-5 and Nissan Qashqai 120 W, Kia 10/15 A, some Hyundai/Genesis under 180 W), so 200 W is never usable on the socket; GC-200 waveform not declared |
 | انکر / هندزفری انکر (+ r50i، r50i nc، r60i nc، لیبرتی ۴ پرو، ساندکور) | transactional + comparison | /برند/anker/ | brand text | 2026-11-28 | published | the text was empty; 4 Soundcore models with official figures. «R50i NC» is officially "P30i/R50i NC" (A3959) and «R50i» is "P20i/R50i/P25i" (A3949). Anker's 18-month warranty covers authorised resellers only; anker.com/verify code check |
@@ -60,6 +60,26 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
 
+### 2026-12-02 (sixth run: why the site is not visible)
+
+The owner asked: «من هر روز دارم کار سئو رو انجام میدم و سایت از لحاظ سئو بنظر میاد دیگه مشکلی نداره. پس چرا در هیچ کلیدواژه مرتبطی در گوگل دیده نمیشم.» No keyword was worked and no text was written today, on purpose. The day went to an evidence-based diagnosis (`ops/DAILY_REPORT_2026-12-02.md`) and to the two on-site gaps it found.
+
+Ruled out:
+- speed and technical SEO: PageSpeed Insights mobile from Google's servers gave 99/100/100/100, with an LCP of 1.2 s;
+- blocking of foreign crawlers: robots, home, category and sitemap all answer 200 from outside Iran;
+- indexing: brands, guides, categories and contact are indexed, and 7 of the first 10 categories carry their new titles.
+
+Found:
+- almost no outside authority: no linking site, Instagram with 6 followers, no Torob listing;
+- marketplaces on top even for exact model numbers;
+- no Search Console data in 20 days;
+- no `<lastmod>` for categories and brands;
+- 1 review in 131 products.
+
+Lesson for every future run: pick winnable queries (exact models, specific questions, results pages where small shops rank) over head terms held by Digikala and Torob, and choose from Search Console data once it arrives.
+
+Delivery: `gadgetim-update-1.11.0-2026-12-02.zip` (sha256 fffbefa1…), code only: Search Console and Bing verification fields, and term `<lastmod>`. The owner plan is `release/deploy/چرا-گجتیم-در-گوگل-دیده-نمی‌شود-۱۴۰۵-۰۹-۱۱.md`: Search Console, Torob with the official WooCommerce plugin, reviews, Emalls and Basalam, Instagram, and links from brand distributors.
+
 ### 2026-11-30 (fifth run)
 
 The run started with a bug the owner reported: «وقتی ادمین خودش موجودی یا قیمت ارزی محصولی رو عوض میکنه، بعد از اینکه بروزرسانی تو رو آپلود میکنم انگار دوباره اطلاعاتش برمیگرده». It was fixed in 1.10.0 and 1.10.1; see `ops/DAILY_REPORT_2026-11-30.md`. From now on, no package changes a product's price or stock unless the owner asks, and then only with an `expect` guard.
@@ -71,8 +91,8 @@ Inputs:
 
 | Keyword | Intent (Google, 11-30) | Decision | URL | Status |
 |---|---|---|---|---|
-| پایه نگهدارنده گوشی (+ پایه نگهدارنده تبلت، پایه نگهدارنده گوشی رومیزی، استند موبایل) | transactional: shop category pages (digikala, technolife, torob, hilatel, snappshop, emalls) whose snippets lead with how to choose (size and weight, sturdy material, angle and height), plus two buying-guide articles | **improve** the category «پایه نگهدارنده گوشی», which had no text: floor or desk, a table of the two Porodo stands, how to choose, FAQ | /product-category/پایه-نگهدارنده-گوشی/ | improve |
-| مچ بند هوشمند پرودو (+ مچ بند هوشمند، بهترین مچ بند هوشمند ورزشی) | transactional, model-led: product pages of many Porodo TrackFit models (screenless TrackFit PDSB1062, TrackFit Evo, TrackFit Arc) on digikala, snappshop, torob and shops | **improve** the category «مچ‌بند هوشمند» (text since 11-16, client report E0102): a comparison table of the two bands the shop sells, the TrackFit name, four more FAQ | /product-category/مچ-بند-هوشمند/ | improve |
+| پایه نگهدارنده گوشی (+ پایه نگهدارنده تبلت، پایه نگهدارنده گوشی رومیزی، استند موبایل) | transactional: shop category pages (digikala, technolife, torob, hilatel, snappshop, emalls) whose snippets lead with how to choose (size and weight, sturdy material, angle and height), plus two buying-guide articles | **improve** the category «پایه نگهدارنده گوشی», which had no text: floor or desk, a table of the two Porodo stands, how to choose, FAQ | /product-category/پایه-نگهدارنده-گوشی/ | published |
+| مچ بند هوشمند پرودو (+ مچ بند هوشمند، بهترین مچ بند هوشمند ورزشی) | transactional, model-led: product pages of many Porodo TrackFit models (screenless TrackFit PDSB1062, TrackFit Evo, TrackFit Arc) on digikala, snappshop, torob and shops | **improve** the category «مچ‌بند هوشمند» (text since 11-16, client report E0102): a comparison table of the two bands the shop sells, the TrackFit name, four more FAQ | /product-category/مچ-بند-هوشمند/ | published |
 
 Rejected today:
 - «تجهیزات استودیو»: autocomplete is music and film studios; the shop has two lavalier mics and one light.
