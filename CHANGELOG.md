@@ -7,6 +7,24 @@ Every delivery of the plugin and the theme to the live site is a numbered releas
 
 The release steps are in the README, under "Release". The newest release comes first.
 
+## 1.11.0 — 2026-12-02
+
+Two signals for search engines, after the owner asked why the site shows for no relevant search despite daily SEO work (2026-12-01). The causes found are mostly off the site: almost no links from other sites, no listing on Torob, a relaunch three weeks old, and marketplaces at the top of every product search. They are in `ops/DAILY_REPORT_2026-12-02.md`. Two on-site gaps did make that harder to measure and slower to fix:
+
+**Search Console and Bing verification (new).** In three weeks of daily work not one Search Console number reached the SEO runs. The property that exists was verified for the old site with an HTML file, so it belongs to whoever set that up. The SEO tab now has a "Search Console and Bing Webmaster Tools" section with two fields:
+- the Google Search Console "HTML tag";
+- the Bing Webmaster Tools "HTML Meta Tag".
+
+A pasted tag is reduced to its code, and anything that is not a valid code is not saved. The home page of every language then carries the tag, so the owner can verify a property with their own account in a few minutes and submit the sitemap.
+
+**`<lastmod>` for categories and brands (new).** The category sitemap had 51 URLs and no dates, while products and pages had one. Google still showed the old site's title for some categories («هدفون», «لوازم جانبی کامپیوتر») three weeks after the move, and most of the daily texts go to categories and brands.
+- `Seo\TermModified` dates a category or brand when its Persian name or description changes. A fingerprint of the two means a save that changes nothing moves no date.
+- English and Arabic names and descriptions get their own date.
+- Each language's sitemap carries `<lastmod>` from its own date. A term with no recorded change has none, rather than a made-up one.
+- On the upgrade that installs it, the terms the last update packages wrote are dated from those packages.
+
+Tested: `tests/Seo/SearchSignalsTest.php` on a scratch copy, plus the sitemap and the home page read over HTTP there.
+
 ## 1.10.1 — 2026-11-30
 
 **Stock set by packages, grouped (fix).** On the live site the list will hold about 127 products: about 92 the 2026-11-27 package set (the owner asked for a stock of 2 everywhere), and about 35 the 2026-11-28 package set again, which also replaced what the shop had changed after the first one. In 1.10.0 they were one list in product order. Now each package is a group, the newest first, with its date and count in the heading. The heading's box ticks every product of that package, so the shop can judge a package as a whole. 1.10.0 was never delivered; the live site goes from 1.9.0 to 1.10.1.
