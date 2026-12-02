@@ -82,6 +82,7 @@ use Gadgetim\Core\I18n\Slugs;
 use Gadgetim\Core\I18n\TermTranslations;
 use Gadgetim\Core\Pricing\Handover;
 use Gadgetim\Core\Seo\Meta;
+use Gadgetim\Core\Seo\ProductModified;
 use Gadgetim\Core\Support\Cache;
 use Gadgetim\Core\Support\Digits;
 use Gadgetim\Core\Support\Jalali;
@@ -829,6 +830,10 @@ final class Drop {
 		} else {
 			update_post_meta( $id, $key, wp_slash( $new ) );
 			$wpdb->update( $wpdb->posts, [ 'post_modified' => current_time( 'mysql' ), 'post_modified_gmt' => current_time( 'mysql', true ) ], [ 'ID' => $id ] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the page changed, so its date does.
+		}
+		// The sitemap date follows what the page shows; the SEO title and description only show in results.
+		if ( ! in_array( $field, [ 'seo_title', 'seo_desc' ], true ) ) {
+			ProductModified::touch( $id, $lang );
 		}
 		clean_post_cache( $id );
 		wc_delete_product_transients( $id );

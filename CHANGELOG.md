@@ -7,6 +7,22 @@ Every delivery of the plugin and the theme to the live site is a numbered releas
 
 The release steps are in the README, under "Release". The newest release comes first.
 
+## 1.12.0 — 2026-12-02
+
+**Product dates in the sitemap follow the content, not every save (fix).** On the live site all 131 product entries of the product sitemap carried the same minute (2026-12-02 14:57:51). WooCommerce moves `post_modified` on every product save, even one that changes nothing, and every currency-rate change re-saves every product (`Pricing\Reprice`). Google uses `<lastmod>` only while the dates are consistently accurate. A date that moves for all products at once on every rate change teaches it to ignore the dates of this site, including the category and brand dates of 1.11.0. The owner's daily-SEO rules (daily-seo-operations 2.0.0) say the same: a price or stock change does not change `lastmod`.
+
+`Seo\ProductModified` now records when a product's content changes, per language:
+- the Persian name, description or short description (compared on every post update);
+- the subtitle, specs, FAQ and guarantee text, and the English or Arabic name, description and short description;
+- the main image, the gallery and the review count: every language;
+- a new product, and a translation that becomes published.
+
+Price, sale price, stock, the view counter, and the SEO title and description are not content here. Package text edits that write the database directly (`Import\Drop::import_product_text`) date the product themselves.
+
+Each language's product sitemap carries `<lastmod>` from that language's date. A product with no recorded change has no `<lastmod>`, rather than the time of its last price save. On the upgrade that installs it, the products the last update packages wrote are dated from those packages.
+
+Tested: `tests/Seo/ProductDatesTest.php` on a scratch copy, plus the product sitemap read over HTTP there before and after a reprice.
+
 ## 1.11.0 — 2026-12-02
 
 Two signals for search engines, after the owner asked why the site shows for no relevant search despite daily SEO work (2026-12-01). The causes found are mostly off the site: almost no links from other sites, no listing on Torob, a relaunch three weeks old, and marketplaces at the top of every product search. They are in `ops/DAILY_REPORT_2026-12-02.md`. Two on-site gaps did make that harder to measure and slower to fix:

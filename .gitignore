@@ -11,3 +11,6 @@ node_modules/
 # Product listing inputs and outputs (large, not part of the repo)
 /mahsolat/
 /output/
+
+# Lock of a running daily-seo-operations session (skill 2.0.0)
+ops/RUN.lock

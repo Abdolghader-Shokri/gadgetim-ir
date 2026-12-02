@@ -20,7 +20,8 @@ namespace Gadgetim\Core\Seo;
  * share images for link previews), IndexNow (changed URLs to Bing and the other engines),
  * Verification (Search Console ownership files kept from the old site, and the verification tags
  * the owner pastes on the SEO tab), TermModified (when a category or brand text last changed, for
- * <lastmod> in the sitemaps).
+ * <lastmod> in the sitemaps), ProductModified (the same for products: their content, not every
+ * save, since a rate change re-saves them all).
  */
 final class Module {
 
@@ -37,5 +38,6 @@ final class Module {
 		IndexNow::register();
 		Verification::register();
 		TermModified::register();
+		ProductModified::register();
 	}
 }
