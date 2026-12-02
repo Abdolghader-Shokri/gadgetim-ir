@@ -43,6 +43,7 @@ final class Module {
 		Comments::register();
 		SiteIdentity::register();
 		Rest\Search::register();
+		TorobUrls::register();
 
 		if ( is_admin() ) {
 			Admin\Assets::register();
