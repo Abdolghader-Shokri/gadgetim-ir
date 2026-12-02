@@ -60,6 +60,18 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
 
+### 2026-12-02 (seventh run, skill 2.0.0: data gate active)
+
+- No keyword worked and no page created or updated. Under skill 2.0.0 the data gate is active from day 3
+  without Search Console (here: day 20+), so only technical, off-site, fix and decision work was done.
+- Fixed phrase list for the substitute rank measurement (Google `hl=fa&gl=ir&pws=0`, desktop, depth ≤ 50,
+  weekly): see `ops/BASELINE.md`. Today: «گجتیم» 1; «پایه نگهدارنده موبایل پرودو PD-HSM20» ~11; «پایه نگهدارنده
+  گوشی», «مچ بند هوشمند», «اینورتر ماشین», «تشخیص شارژر اصل سامسونگ», «کلاس کارت حافظه», «جت فن شارژی چیست»
+  not in the first 44–47.
+- Technical: 1.12.0, product `<lastmod>` from content changes (all 131 products had the same minute after each
+  rate change).
+- Off-site: `ops/OFFSITE.md`; open owner decisions: `ops/DECISIONS.md`.
+
 ### 2026-12-02 (sixth run: why the site is not visible)
 
 The owner asked: «من هر روز دارم کار سئو رو انجام میدم و سایت از لحاظ سئو بنظر میاد دیگه مشکلی نداره. پس چرا در هیچ کلیدواژه مرتبطی در گوگل دیده نمیشم.» No keyword was worked and no text was written today, on purpose. The day went to an evidence-based diagnosis (`ops/DAILY_REPORT_2026-12-02.md`) and to the two on-site gaps it found.
