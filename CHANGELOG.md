@@ -7,6 +7,21 @@ Every delivery of the plugin and the theme to the live site is a numbered releas
 
 The release steps are in the README, under "Release". The newest release comes first.
 
+## 1.12.1 — 2026-12-02
+
+**Torob's plugin gets the Persian product address (fix).** The owner will install Torob's official WooCommerce plugin (`products-extractor-for-woocommerce` 2.4.0) to list the shop on Torob. We first tested it on a scratch copy with WooCommerce 11.3 and outbound HTTP blocked. The source review is in `ops/DECISIONS.md` (C6) and the owner guide. It is compatible.
+
+One conflict with the multilingual URLs was found. The plugin queues a product for its webhook when the price, stock status, name or images change. It takes the address from `$product->get_permalink()` at that moment. During an `/en/` or `/ar/` request, for example an order from the English or Arabic version that takes a product out of stock, that is the English or Arabic page; the scratch test queued «/ar/product/شاحن-سامسونج-45-واط-…». Torob would then send its Persian buyers to the Arabic page.
+
+`I18n\TorobUrls` runs on `shutdown` at priority 1, right after Torob writes its queue at priority 0. It runs only on a secondary-language request and only when Torob's plugin is active. It puts every queued English or Arabic address back to the product's Persian address before Torob sends it, since Torob sends only rows at least five minutes old. Nothing runs on Persian requests or without the plugin.
+
+Tested on the scratch copy with the Torob plugin active:
+- `tests/Seo/TorobQueueTest.php`;
+- an Arabic and an English stock change now queue the Persian address;
+- the earlier tests all still pass.
+
+1.12.0 was never delivered; the live site goes from 1.11.0 to 1.12.1.
+
 ## 1.12.0 — 2026-12-02
 
 **Product dates in the sitemap follow the content, not every save (fix).** On the live site all 131 product entries of the product sitemap carried the same minute (2026-12-02 14:57:51). WooCommerce moves `post_modified` on every product save, even one that changes nothing, and every currency-rate change re-saves every product (`Pricing\Reprice`). Google uses `<lastmod>` only while the dates are consistently accurate. A date that moves for all products at once on every rate change teaches it to ignore the dates of this site, including the category and brand dates of 1.11.0. The owner's daily-SEO rules (daily-seo-operations 2.0.0) say the same: a price or stock change does not change `lastmod`.
