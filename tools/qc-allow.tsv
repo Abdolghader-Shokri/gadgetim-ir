@@ -1,0 +1,16 @@
+# Allow list of tools/qc-scan.php: path-glob<TAB>check<TAB>regex on the reported line.
+# Every row is a local host named ON PURPOSE in shipped code, with the reason. A new hit that is
+# not explained here fails the scan until it is fixed or explained.
+#
+# Import\Cli: default HTTP host and remote address of a simulated request for WP-CLI runs on the
+# Local copy; web requests on the live site never use them.
+*gadgetim-core/includes/Import/Cli.php	local-address	gadgetim\.local|127\.0\.0\.1
+# Import\Redirects: the hosts the old-site redirects accept include the Local copy.
+*gadgetim-core/includes/Import/Redirects.php	local-address	gadgetim\.local
+# Mail\Smtp: the host's own mail server is reached at localhost on the live server (cPanel MTA);
+# 'mail.test' is the settings key of the test-mail field, not a host.
+*gadgetim-core/includes/Mail/Smtp.php	local-address	localhost|mail\.test
+# Seo\IndexNow: suffixes of non-public hosts, so a local or test copy never notifies search engines.
+*gadgetim-core/includes/Seo/IndexNow.php	local-address	\.local|\.test|\.localhost
+# I18n\Urls: a comment naming an example host.
+*gadgetim-core/includes/I18n/Urls.php	local-address	gadgetim\.local\.example
