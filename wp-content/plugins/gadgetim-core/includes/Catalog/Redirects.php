@@ -120,6 +120,10 @@ final class Redirects {
 			}
 		}
 		if ( null === $rule ) {
+			$shop = self::old_shop_url( $path );
+			if ( '' !== $shop ) {
+				self::go( $shop, 301 );
+			}
 			return;
 		}
 		if ( 410 === $status ) {
@@ -131,6 +135,22 @@ final class Redirects {
 			return;
 		}
 		self::go( home_url( $to ), in_array( $status, [ 301, 302, 307, 308 ], true ) ? $status : 301 );
+	}
+
+	/**
+	 * The shop page for the old site's shop address and its pages (/فروشگاه/, /فروشگاه/page/2/),
+	 * or ''. Google still listed them with the old title on 2026-12-03 while they answered 404; a
+	 * 301 to /shop/ carries whatever they earned instead of dropping it.
+	 *
+	 * @param string $path Request path.
+	 */
+	public static function old_shop_url( string $path ): string {
+		if ( ! preg_match( '#^/فروشگاه/(?:page/\d+/)?$#u', Normalize::path( $path ) ) ) {
+			return '';
+		}
+		$id  = function_exists( 'wc_get_page_id' ) ? (int) wc_get_page_id( 'shop' ) : 0;
+		$url = $id > 0 ? get_permalink( $id ) : false;
+		return is_string( $url ) ? $url : '';
 	}
 
 	/**

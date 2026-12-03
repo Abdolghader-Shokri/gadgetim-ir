@@ -487,6 +487,15 @@ final class JsonLd {
 		if ( $product instanceof WC_Product && ! ProductExtras::is_original( $product ) ) {
 			unset( $markup['brand'] );
 		}
+		// Model, MPN and GTIN from the product's own specification table (ProductIds; none for a
+		// copy). A value WooCommerce already put in the markup stays.
+		if ( $product instanceof WC_Product ) {
+			foreach ( ProductIds::for_product( $product ) as $key => $value ) {
+				if ( empty( $markup[ $key ] ) ) {
+					$markup[ $key ] = $value;
+				}
+			}
+		}
 		return $markup;
 	}
 
