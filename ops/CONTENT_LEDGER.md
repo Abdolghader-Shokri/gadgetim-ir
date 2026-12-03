@@ -60,6 +60,23 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
 
+### 2026-12-03 (eighth run, skill 2.0.0: data gate still active, day 21 without Search Console)
+
+- No page created or updated, and no keyword written onto a page: the data gate holds.
+- The owner asked to take «همه کلیدواژه های مرتبط» into account. The keyword map is `ops/KEYWORD_MAP.md` plus
+  `ops/keyword-map.csv`, rebuilt by `tools/keyword-map.cjs`:
+  - 4,625 buying-intent phrases from the bank (Google autocomplete, no volumes), in 33 product lines;
+  - classes: longtail 1,897, head 1,095, brand 620, model 540, question 473;
+  - every phrase but 2 has a target page, and all target pages were in the live sitemaps.
+  Use it before choosing any keyword: it tells which page answers a phrase, so no second page is made for it.
+- Model phrases: 36 of the 540 name a model the shop sells, and 31 of those 36 belong to products out of stock
+  on 2026-12-03 (Soundcore R50i, R50i NC, R60i NC, Liberty 4 Pro, JBL Go 5). See D16 in `ops/DECISIONS.md`.
+- Fixed rank list extended with 8 exact-model phrases (`ops/BASELINE.md`, baseline 2). gadgetim.ir was not in the
+  first 16–48 results for any of them, though the product pages are indexed.
+- Technical: 1.13.0, with model, MPN and GTIN in the product markup from the spec table (EXP-3), and
+  `/فروشگاه/` sent to `/shop/` with a 301.
+- Report: `ops/DAILY_REPORT_2026-12-03.md`.
+
 ### 2026-12-02 (seventh run, skill 2.0.0: data gate active)
 
 - No keyword worked and no page created or updated. Under skill 2.0.0 the data gate is active from day 3
