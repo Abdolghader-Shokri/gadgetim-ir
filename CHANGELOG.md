@@ -7,6 +7,23 @@ Every delivery of the plugin and the theme to the live site is a numbered releas
 
 The release steps are in the README, under "Release". The newest release comes first.
 
+## 1.13.0 — 2026-12-03
+
+Two changes for the searches a small shop of genuine goods can win: exact models.
+
+**Model, MPN and GTIN in the product markup (new).** On 2026-12-03 we measured eight exact-model searches for products the shop sells: «انکر r50i nc», «liberty 4 pro», «bidet pro گرین لاین», «multi shovel گرین لاین», «trackfit pro پرودو», «jbl xtreme 4», «ep-t4511» and «jbl tune 730bt». In all eight, gadgetim's indexed product pages were outside the first 20 results (`ops/BASELINE.md`). The product markup named the brand, but no model, no MPN and no GTIN, while the specification tables hold them.
+
+`Seo\ProductIds` reads them from the table, and `JsonLd::filter_product` adds them:
+- `model`: the «مدل» row, without a parenthetical note, and not when it is Persian prose. 79 products get one.
+- `mpn`: the maker's code from «کد کالا», such as GNBIDPWTNKBK or EP-T4511XBEGAE, but not the shop's own GTM- codes. Failing that, a «مدل» value that is a code. 53 products get one.
+- `gtin`: a barcode with a valid GS1 check digit, outside the restricted ranges, and only when the table holds exactly one. Several tables list 990… numbers, which fall in GS1's coupon range, not product codes, and some list a different barcode per colour. 4 products get one.
+
+A copy gets none, as it already gets no brand. A value WooCommerce already put in the markup stays.
+
+**The old shop address goes to the shop (new).** Google still listed `/فروشگاه/` and `/فروشگاه/page/2/` with the old site's title, and they answered 404. `Catalog\Redirects::old_shop_url` now sends them, and every `/فروشگاه/page/N/`, to the shop page with a 301.
+
+Tested: `tests/Seo/ProductIdsTest.php` on a scratch copy at the live version, plus the product markup and the redirect read over HTTP there.
+
 ## 1.12.1 — 2026-12-02
 
 **Torob's plugin gets the Persian product address (fix).** The owner will install Torob's official WooCommerce plugin (`products-extractor-for-woocommerce` 2.4.0) to list the shop on Torob. We first tested it on a scratch copy with WooCommerce 11.3 and outbound HTTP blocked. The source review is in `ops/DECISIONS.md` (C6) and the owner guide. It is compatible.
