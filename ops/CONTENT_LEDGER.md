@@ -60,6 +60,28 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
 
+### 2026-12-04 (ninth run, skill 2.0.0: data gate still active, day 22 without Search Console)
+
+- No page created or updated, and no keyword written onto a page: the data gate holds.
+- «همه کلیدواژه های مرتبط», seen through the keyword map: the 11 category pages that most phrases point at were
+  checked in Google (`site:gadgetim.ir/<category path>`, hl=fa, gl=ir, pws=0, one by one, no CAPTCHA).
+  - 6 show today's title: AirPods (421 phrases), power banks (240), massagers (234), smart watches (221),
+    flash drives (214), and computer accessories (0 phrases of its own).
+  - 5 still show the old site's title: hair clippers (259), car chargers (235), speakers (232),
+    headphones (224), and chargers (149). Together that is 1,099 of 4,625 phrases (24%) whose target page Google
+    still knows only in the old version.
+  - Sitemap dates made no clear difference: 3 of 5 dated categories and 3 of 6 undated ones are fresh.
+  - Action for the owner after D1: «Request indexing» for the 5 stale categories. Table in `ops/EXPERIMENTS.md` (EXP-1).
+- Off-site: owner-ready kit `release/deploy/کیت-ثبت-بیرون-از-سایت-۱۴۰۵-۰۹-۱۳.md`, with the same name,
+  address and phone as the site for Instagram, Balad, Neshan, Torob and Emalls, and a review request message.
+- Trust gap found: the site promises «پشتیبانی واتساپ و تلگرام» but links neither Telegram nor Instagram, and
+  the store markup has no `sameAs` (D7, D17).
+- 1.13.0 verified live (C8); EXP-2 immediate check passed; EXP-3 live from 2026-12-04.
+- All 225 old-site URLs (`first-backup/extracted/old-urls.txt`) checked on live: no 404. 107 products 200;
+  61 categories 200 (uncategorized 301 → shop); 34 deliberate 410 (28 demo tags, 6 demo posts, from
+  `data/redirects.csv`); 12 × 301 and 1 × 302 (checkout → cart) land on 200. No package needed today.
+- Report: `ops/DAILY_REPORT_2026-12-04.md`.
+
 ### 2026-12-03 (eighth run, skill 2.0.0: data gate still active, day 21 without Search Console)
 
 - No page created or updated, and no keyword written onto a page: the data gate holds.
