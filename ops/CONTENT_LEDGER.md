@@ -10,8 +10,10 @@ Before creating a page, search this file and the site's page list; if a page alr
   travels as drop packages inside it (`tools/build-content-drop.php`, `tools/build-product-drop.php`).
 - Status values: `new` (prepared on Local, not uploaded), `improve` (an existing URL improved, not uploaded),
   `published` (live), `planned`, `rejected` (with the reason).
-- Search volume: no Search Console export and no keyword tool are available yet (owner need #5). Demand signals
-  are Google's live autocomplete and the live results page, never a volume figure.
+- Search volume: no keyword tool is available. Search Console exists since 2026-12-05 (URL-prefix property
+  `https://gadgetim.ir/` in the owner's Google account; first numbers in `ops/BASELINE.md`, baseline 3; query lists
+  in `ops/gsc/`). Demand signals are Search Console impressions, Google's live autocomplete and the live results
+  page; autocomplete is never a volume figure.
 - Older keyword history (5,815 autocomplete phrases with intent bands and target pages, rank checks since
   2026-11-16) lives in the SEO engineer state: `~/.seo-engineer/sites/gadgetim.ir/data/keywords/bank.json` and
   `data/ranks/history.json`.
@@ -59,6 +61,31 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 ## Daily runs
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
+
+### 2026-12-05 (ninth run continued: Search Console set up, data gate open)
+
+- The owner approved setting up Search Console in their own Google account («بله، راه بینداز») and verified it
+  themselves with the HTML file `google5188fd96fd777046.html` (live, 200). URL-prefix property
+  `https://gadgetim.ir/`. Decision C9 (was D1). Three sitemaps submitted: `/wp-sitemap.xml` (223 discovered pages),
+  `/en/wp-sitemap.xml` (158) and `/ar/wp-sitemap.xml` (209).
+- First 28 days (2026-11-05 to 2026-12-02): 66 clicks, 629 impressions, CTR 10.5%, average position 14. The 53
+  listed queries hold 24 clicks and 113 impressions; only the brand name has real numbers («گجتیم» 21 clicks of 27
+  impressions, position 1.0). No query reaches the skill's 100-impression threshold, so no keyword was chosen from
+  the data and none was written onto a page. List: `ops/gsc/queries-28d-2026-11-05_2026-12-02.csv`.
+- Index: about 134K indexed and 532K not indexed (418,705 duplicates without a user-selected canonical, 103,215
+  crawled but not indexed). In Search Console's 1,000-URL sample of indexed pages, 675 carry parameters, 668 of
+  them the old site's brand filter `dina_brand`. Those URLs already 301 to the clean URL, and robots.txt keeps
+  them crawlable on purpose so Google sees the 301.
+- Crawl: most of the 334K requests in the report came before the move (a peak above 100K a day around
+  2026-10-24). Four days read after the move show 78 to 1,546 requests a day. Three of the five stale categories
+  (hair clippers, car chargers, headphones) were last crawled before the move.
+- Request indexing for the hair clipper category hit «Quota Exceeded» (daily limit). The five categories move to
+  the next run, in the order hair clippers, car chargers, headphones, speakers.
+- Manual actions and security issues: none. External links known to Google: 0.
+- Merchant listings: 34 valid, 2 invalid (the old IRT currency code on two English products crawled 2026-11-11/12;
+  the live markup now says IRR). Validation started for both issues.
+- No page created or updated, no internal link added, no package.
+- Report: `ops/DAILY_REPORT_2026-12-05.md`.
 
 ### 2026-12-04 (ninth run, skill 2.0.0: data gate still active, day 22 without Search Console)
 
