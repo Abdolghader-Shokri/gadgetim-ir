@@ -62,6 +62,29 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
 
+### 2026-12-06 (tenth run, skill 2.0.0: bottleneck = server response time)
+
+- No keyword was chosen and no page was written or changed, on purpose. Phase 1 stopped at crawl health and speed:
+  - Real users on phones (CrUX, whole origin, p75, window to 2026-11-28): LCP 2,720 ms (good is 2,500), TTFB 1,502 ms.
+  - Googlebot: median daily average response 564 ms after the move, 530 ms in the last week (Search Console crawl stats).
+  - Our own read-only timing of 15 key URLs: median 503 ms of server time per page, no page cache (`x-litespeed-cache` absent).
+  - Details: `ops/BASELINE.md` baseline 4, `ops/speed/`, `ops/gsc/crawl-stats-daily-2026-10-22_2026-12-03.csv`.
+- The day's lever is an owner action: LiteSpeed Cache with a safe setup (D20, EXP-4, guide
+  `release/deploy/راهنمای-کش-صفحه-LiteSpeed-۱۴۰۵-۰۹-۱۵.md`). The local copy was down (MySQL :10091 not listening),
+  so no code change was possible today either.
+- Keyword map against the target pages: the 14 most-targeted pages hold 3,367 of 4,625 phrases (73%). Their server
+  times are in baseline 4. Two seasonal pages carry 269 more: /هدیه-شب-یلدا/ (123, Yalda 2026-12-21) and
+  /هدیه-روز-پدر/ (146, Father's Day 2026-12-23). Both were crawled by Google on 2026-12-06 at 03:54 Tehran time and
+  are indexed, so they need no indexing request.
+- Search Console, all data since 2026-10-22 (the property has nothing earlier): 91 clicks, 1,017 impressions,
+  68 queries (`ops/gsc/queries-2026-10-22_2026-12-04.csv`). Seasonal queries appear with few impressions:
+  «روز مرد چی بخرم» 8 at 85.4, «کادو شب یلدا برای داماد» 3 at 89.7. Below the 100-impression threshold, so they are
+  noted, not chosen.
+- Request indexing for the hair clipper category hit «Quota Exceeded» again, on the first request of the day.
+- Merchant listings: 35 valid, 0 invalid; both currency fixes passed validation (message dated 2026-12-05).
+- No page created or updated, no internal link added, no package.
+- Report: `ops/DAILY_REPORT_2026-12-06.md`.
+
 ### 2026-12-05 (ninth run continued: Search Console set up, data gate open)
 
 - The owner approved setting up Search Console in their own Google account («بله، راه بینداز») and verified it
