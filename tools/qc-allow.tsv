@@ -14,3 +14,6 @@
 *gadgetim-core/includes/Seo/IndexNow.php	local-address	\.local|\.test|\.localhost
 # I18n\Urls: a comment naming an example host.
 *gadgetim-core/includes/I18n/Urls.php	local-address	gadgetim\.local\.example
+# ops/CONTENT_LEDGER.md: the ledger header names the Local copy's address on purpose, for the
+# engineer who runs the daily skill. ops/ is never shipped to the host.
+ops/CONTENT_LEDGER.md	local-address	http://gadgetim\.local\. Languages

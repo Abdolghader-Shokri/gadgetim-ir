@@ -1,0 +1,18 @@
+# static baseline first
+/wp-content/themes/gadgetim/style.css
+/
+/product-category/ایرپاد/
+/هدیه-روز-مادر/
+/product-category/ماشین-اصلاح-صورت-و-بدن/
+/product-category/پاور-بانک/
+/product-category/شارژر-فندکی/
+/product-category/ماساژور/
+/product-category/گجت-های-صوتی-وتصویری/کالای-دیجیتیال-و-برقی/اسپیکر-کالای-دیجیتیال-و-برقی/
+/product-category/هدفون/
+/product-category/smart-watch/
+/product-category/لوازم-جانبی-کامپیوتر/فلش-مموری/
+/برند/green-lion/
+/product/عینک-هوشمند-گرین-لاین-green-lion-barcelona-2/
+/product-category/جامپ-استارتر-و-جت-فن/
+/product-category/پایه-نگهدارنده-گوشی/
+/wp-content/themes/gadgetim/style.css
