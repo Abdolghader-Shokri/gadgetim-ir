@@ -62,6 +62,49 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
 
+### 2026-12-07 (eleventh run, skill 2.0.0: bottleneck = the site move stuck on old filter URLs)
+
+- No keyword was chosen for a new or improved page, on purpose. Phase 1 stopped at indexing and crawl health:
+  - The old theme's filter URLs (`?dina_brand=…`, 301 since 2026-11-22) took 288 of 1,173 page impressions (25%) in the
+    28 days to 2026-12-05. Real Persian category pages took 73.
+  - Google's 1,000-URL indexed sample holds 660 of them, all last crawled 2026-11-05..12, before their 301 went live.
+  - Crawl stats show only 294 such 301s in 90 days, at 824 ms on average.
+  - Details: `ops/EXPERIMENTS.md` EXP-5, `ops/gsc/pages-by-class-2026-10-22_2026-12-05.csv`,
+    `ops/gsc/indexed-sample-last-crawled-2026-12-07.csv`.
+- The day's change is code, release 1.14.0 (`Catalog\LegacyUrls`, PR #103):
+  - the 301 is sent at plugin load (scratch copy at the live version: median 0.598 s → 0.199 s; HEAD now gets the 301
+    too);
+  - `/old-urls-sitemap.xml` lists the 954 old addresses with lastmod 2026-11-22, for Search Console only (D21).
+- Keyword map against the old addresses. Destination = the path without its query string, `/page/N/` folded into its
+  base. Impressions are the 3-month Search Console export (2026-10-22..12-05):
+
+  | Destination page | Old URLs in the sitemap | Impressions on old URLs | Impressions on the clean page | Keyword-map phrases targeting it |
+  |---|---|---|---|---|
+  | /shop/ | 443 | 274 | 66 | 0 |
+  | /product-category/شارژر/ | 334 | 234 | 6 | 149 |
+  | /product-category/لوازم-جانبی-موبایل/گجت-های-موبایل/ | 141 | 62 | 9 | 0 |
+  | /product-category/لوازم-جانبی-کامپیوتر/ | 13 | 15 | 3 | 0 |
+  | /product-category/لوازم-جانبی-کامپیوتر/فلش-مموری/ | 7 | 7 | 7 | 214 |
+  | /product-category/گجت-های-صوتی-وتصویری/ | 4 | 4 | 0 | 0 |
+  | /product-category/ایرپاد/ | 3 | 5 | 1 | 421 |
+  | speaker category | 2 | 3 | 6 | 232 |
+  | /product-category/پاور-بانک/ | 2 | 2 | 1 | 240 |
+  | /product-category/کابل-شارژ/ | 2 | 2 | 0 | 158 |
+  | /product-category/مچ-بند-هوشمند/ | 1 | 4 | 1 | 125 |
+  | /product-category/جامپ-استارتر-و-جت-فن/ | 1 | 1 | 0 | 189 |
+  | /product-category/گوشی-موبایل/ | 1 | 1 | 1 | 0 |
+  | **Total** | **954** | **614** | **101** | **1,728** |
+
+  - 1,728 of the 4,625 keyword-map phrases (37%) target a page whose old filter addresses are in the new sitemap.
+  - The charger category is the clearest case: 234 impressions on its old addresses, 6 on the page itself.
+- Search Console queries over 3 months: 71, none with 100 impressions or more, so none was chosen from data. The biggest
+  non-brand query is «شارژر گجت»: 61 impressions at position 27.9, 0 clicks. Which page it showed was not checked.
+- Request indexing: the hair clipper category was accepted at 08:01 UTC (11:31 Tehran). The car charger category got
+  «Quota Exceeded» right after. The quota resets at 08:00 UTC, and this account got one request a day.
+- No page was created or updated, and no internal link was added. Package:
+  `release/deploy/gadgetim-update-1.14.0-2026-12-07.zip` (plugin and theme 1.14.0, no content drops).
+- Report: `ops/DAILY_REPORT_2026-12-07.md`.
+
 ### 2026-12-06 (tenth run, skill 2.0.0: bottleneck = server response time)
 
 - No keyword was chosen and no page was written or changed, on purpose. Phase 1 stopped at crawl health and speed:
