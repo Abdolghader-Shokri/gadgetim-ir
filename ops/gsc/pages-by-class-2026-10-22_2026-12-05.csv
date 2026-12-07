@@ -1,0 +1,7 @@
+# Search Console performance export (Last 3 months = data from 2026-10-22), Pages.csv grouped by address class
+# old-param = query string with a dina_ parameter (301 since 2026-11-22); param = other parameters; old-brand = /brand/...
+class,pages,clicks,impressions,position
+clean,221,84,1120,12.2
+old-param,313,11,614,16.6
+param,32,1,75,13.3
+old-brand,1,0,2,5.5
