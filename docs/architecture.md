@@ -110,7 +110,8 @@ gadgetim-core/
 ├── uninstall.php              removes options only when GADGETIM_REMOVE_DATA is defined
 ├── includes/
 │   ├── Autoloader.php         spl_autoload_register: Gadgetim\Core\X\Y -> includes/X/Y.php
-│   ├── Plugin.php             boots modules in a fixed order (I18n\Request first, at plugin-file load)
+│   ├── Plugin.php             boots modules in a fixed order at plugin-file load; Catalog\LegacyUrls answers old
+│   │                          filter URLs (301) and /old-urls-sitemap.xml before any module registers (1.14.0)
 │   ├── Support/               Digits.php Jalali.php Cache.php Options.php Html.php Phone.php Normalize.php RateLimit.php
 │   ├── I18n/                  Languages.php Request.php Urls.php Locale.php Context.php
 │   │                          PostTranslations.php TermTranslations.php Menus.php Strings.php Slugs.php Visibility.php
@@ -120,6 +121,7 @@ gadgetim-core/
 │   │                          Display.php Rest.php Migration.php Reprice.php Admin/CurrenciesPage.php
 │   ├── ContactMode/           ContactMode.php (call-for-price)
 │   ├── Catalog/               ProductExtras.php (subtitle, specs, FAQ, guarantee, views) Brands.php Lqip.php
+│   │                          Redirects.php LegacyUrls.php (old-site addresses)
 │   ├── Settings/              Settings.php Schema.php Admin/SettingsPage.php Home.php Capabilities.php
 │   ├── Seo/                   Meta.php JsonLd.php Robots.php Redirects.php Admin/RedirectsPage.php
 │   ├── Checkout/              Gateways.php Fields.php ReturnUrls.php
@@ -127,6 +129,7 @@ gadgetim-core/
 │   ├── Import/                Importer.php Images.php Terms.php Cli.php
 │   └── Cli/                   Commands.php (WP-CLI: import, reprice, redirects, slugs, translations)
 ├── assets/admin/              admin.css admin.js
+├── data/                      old-urls.txt (old addresses for /old-urls-sitemap.xml, from tools/old-urls-list.php)
 ├── languages/                 gadgetim-core.pot, -fa_IR.po/.mo/.l10n.php, -ar.po/.mo/.l10n.php
 └── templates/                 admin views, email parts
 ```

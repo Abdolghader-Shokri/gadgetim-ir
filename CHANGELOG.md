@@ -7,6 +7,25 @@ Every delivery of the plugin and the theme to the live site is a numbered releas
 
 The release steps are in the README, under "Release". The newest release comes first.
 
+## 1.14.0 — 2026-12-07
+
+One change for the move from the old site, which Search Console shows is stuck.
+
+**Old filter addresses answer at plugin load, and a sitemap lists them (new).** What Search Console showed on 2026-12-07:
+- In the 28 days to 2026-12-05, the old theme's filter addresses (`?dina_brand=…`) took 25% of the site's page impressions: 288 of 1,173. The real category pages took 73.
+- Google's sample of 1,000 indexed pages holds 660 of them. All were last crawled between 2026-11-05 and 11-12, before their 301 went live on 2026-11-22 (1.3.1).
+- In 90 days Google fetched only 294 of these redirects, at 824 ms each on average.
+
+Google's site-move guide says the speed of processing moved URLs depends on the number of URLs and the server speed. It also asks for a sitemap of the old URLs next to the new one.
+
+`Catalog\LegacyUrls` runs first in `Plugin::boot()`, before the modules register and before WooCommerce and the theme load:
+- A GET or HEAD request with a parameter of the old theme gets its 301 to the same path without a query string right there. On a scratch copy at the live version, the median answer went from 0.598 s to 0.199 s. HEAD requests got a 200 before and now get the 301 too. `Redirects::drop_legacy_params()` stays as the fallback.
+- `/old-urls-sitemap.xml` lists the 954 old addresses Search Console reported, each with `<lastmod>` 2026-11-22, the day its redirect went live. They are kept in `data/old-urls.txt`, which `tools/old-urls-list.php` builds from the Search Console exports. The sitemap is for Search Console only: it is in neither the sitemap index nor robots.txt. robots.txt already lets Google fetch every address on the list.
+
+Admin, AJAX, `wc-ajax`, REST, cron, WP-CLI, XML-RPC and POST requests are untouched, and so is every other page.
+
+Tested on a scratch copy at the live version: `tests/Catalog/LegacyUrlsTest.php`, plus 19 HTTP checks before and after (old addresses, the sitemap, normal pages, robots.txt, `wp-sitemap.xml`, REST, AJAX, `wc-ajax`, cron and POST).
+
 ## 1.13.0 — 2026-12-03
 
 Two changes for the searches a small shop of genuine goods can win: exact models.
