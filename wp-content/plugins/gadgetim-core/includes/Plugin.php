@@ -40,6 +40,10 @@ final class Plugin {
 		}
 		self::$booted = true;
 
+		// Before anything registers: the old site's filter URLs get their 301, and /old-urls-sitemap.xml its
+		// answer, without loading WooCommerce, the other modules or the theme (Catalog\LegacyUrls).
+		Catalog\LegacyUrls::handle_early();
+
 		register_activation_hook( GADGETIM_CORE_FILE, [ self::class, 'activate' ] );
 		register_deactivation_hook( GADGETIM_CORE_FILE, [ self::class, 'deactivate' ] );
 

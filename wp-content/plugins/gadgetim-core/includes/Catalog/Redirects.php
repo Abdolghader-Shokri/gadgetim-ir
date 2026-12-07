@@ -57,6 +57,9 @@ final class Redirects {
 
 	/**
 	 * parse_request (5): 301 for a GET request that carries a parameter of the old theme.
+	 *
+	 * Since 1.14.0 LegacyUrls::handle_early() sends the same 301 at plugin load, before WooCommerce and
+	 * the theme load; this hook stays as the fallback for a request that check does not see.
 	 */
 	public static function drop_legacy_params(): void {
 		if ( 'cli' === PHP_SAPI || is_admin() || wp_doing_ajax() || wp_doing_cron() || ( class_exists( Context::class ) && Context::is_rest_request() ) ) {
