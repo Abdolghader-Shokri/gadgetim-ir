@@ -3,7 +3,8 @@
  * Old-site addresses answered at plugin load, before WooCommerce, the other modules and the theme load.
  *
  * 1. Filter URLs of the old theme (?dina_brand=…, Redirects::LEGACY_PARAM_PREFIXES) get their 301 to the
- *    same path without a query string here instead of on parse_request. Search Console, 2026-12-07: in 90
+ *    same path without a query string (and, since 1.14.1, without a trailing /page/N/, see
+ *    redirect_target()) here instead of on parse_request. Search Console, 2026-12-07: in 90
  *    days Google reached 294 of these redirects, at 824 ms each on average; the 660 old filter URLs in its
  *    sample of indexed pages were last crawled 2026-11-05..12, before the redirect went live; and in the 28
  *    days to 2026-12-05 these addresses took 25% of the site's page impressions. Google's site-move guide
@@ -48,6 +49,12 @@ final class LegacyUrls {
 	 * Most URLs one sitemap file may hold (sitemaps.org).
 	 */
 	private const MAX_URLS = 50000;
+
+	/**
+	 * A trailing page segment of a listing (/page/N or /page/N/). WordPress's pagination base cannot be read
+	 * at plugin load (WP_Rewrite does not exist yet), and this site never changes it from 'page'.
+	 */
+	private const PAGE_SEGMENT = '#/page/[0-9]+/?$#';
 
 	/**
 	 * Called by Plugin::boot() before any module registers. Answers and exits, or returns.
@@ -110,8 +117,15 @@ final class LegacyUrls {
 	}
 
 	/**
-	 * Absolute target of the 301: the site's scheme and host, then the request path without a query string.
-	 * The path keeps a language prefix (/en/…), as in Redirects::drop_legacy_params().
+	 * Absolute target of the 301: the site's scheme and host, then the request path without a query string
+	 * and without a trailing page segment. The path keeps a language prefix (/en/…). Redirects::drop_legacy_params()
+	 * uses the same target.
+	 *
+	 * The page segment goes since 1.14.1, so an old address lands on the first page of the same listing.
+	 * The old theme paged the filtered list: 139 of the 954 addresses in data/old-urls.txt end in /page/2/
+	 * to /page/7/. Without the filter the list is shorter or different, so the same page number shows
+	 * other products, or none: on 2026-12-08 /shop/page/7/ and a category's /page/2/ answered 404, and the
+	 * Search Console 404 report already held 11 old paged addresses (crawled before the 301 went live).
 	 *
 	 * @param string $path Request path, not decoded.
 	 * @param string $home The `home` option.
@@ -123,7 +137,7 @@ final class LegacyUrls {
 		if ( '' === $path || '/' !== $path[0] ) {
 			$path = '/' . $path;
 		}
-		return $base . $path;
+		return $base . (string) preg_replace( self::PAGE_SEGMENT, '/', $path );
 	}
 
 	/**

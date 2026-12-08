@@ -5,8 +5,8 @@
  *
  * - has_legacy_param: a dina_ parameter name anywhere in the query, nothing else;
  * - redirect_target: the site's scheme, host and port, then the request path without its query
- *   string; bytes outside printable ASCII percent-encoded, line breaks (raw, encoded or nested) and
- *   unsafe characters dropped, and never another host;
+ *   string and without a trailing /page/N/ (1.14.1); bytes outside printable ASCII percent-encoded,
+ *   line breaks (raw, encoded or nested) and unsafe characters dropped, and never another host;
  * - list_paths: comments, blank lines, relative and non-ASCII lines skipped, duplicates removed;
  * - sitemap_xml: well-formed, every & escaped, the given lastmod, nothing for an empty list;
  * - the shipped list (data/old-urls.txt): LF only, ASCII, every line an old filter URL, and the
@@ -54,7 +54,18 @@ final class LegacyUrlsTest extends TestCase {
 		$home    = 'https://gadgetim.ir';
 		$encoded = '/product-category/%D8%B4%D8%A7%D8%B1%DA%98%D8%B1/';
 		$this->assertSame( 'https://gadgetim.ir/shop/', LegacyUrls::redirect_target( '/shop/', $home ) );
-		$this->assertSame( 'https://gadgetim.ir/shop/page/3/', LegacyUrls::redirect_target( '/shop/page/3/', $home . '/' ), 'home with a trailing slash' );
+		$this->assertSame( 'https://gadgetim.ir/shop/', LegacyUrls::redirect_target( '/shop/page/3/', $home . '/' ), 'home with a trailing slash' );
+
+		// 1.14.1: the old theme paged the filtered list; page N of the unfiltered list is another page or a 404.
+		$this->assertSame( 'https://gadgetim.ir/shop/', LegacyUrls::redirect_target( '/shop/page/7/', $home ), 'past the last page of the whole list' );
+		$this->assertSame( 'https://gadgetim.ir/shop/', LegacyUrls::redirect_target( '/shop/page/12', $home ), 'without the trailing slash' );
+		$this->assertSame( $home . $encoded, LegacyUrls::redirect_target( $encoded . 'page/2/', $home ), 'an encoded category' );
+		$this->assertSame( $home . $encoded, LegacyUrls::redirect_target( '/product-category/شارژر/page/2/', $home ), 'a raw UTF-8 category' );
+		$this->assertSame( 'http://127.0.0.1:8765/en/shop/', LegacyUrls::redirect_target( '/en/shop/page/2/', 'http://127.0.0.1:8765' ), 'language prefix kept, page dropped' );
+		$this->assertSame( 'https://gadgetim.ir/', LegacyUrls::redirect_target( '/page/3/', $home ), 'a paged home' );
+		$this->assertSame( 'https://gadgetim.ir/shop/page/', LegacyUrls::redirect_target( '/shop/page/', $home ), 'no number, nothing dropped' );
+		$this->assertSame( 'https://gadgetim.ir/product/page-2/', LegacyUrls::redirect_target( '/product/page-2/', $home ), 'a slug that only looks like a page' );
+		$this->assertSame( 'https://gadgetim.ir/page/3/shop/', LegacyUrls::redirect_target( '/page/3/shop/', $home ), 'only a trailing segment' );
 		$this->assertSame( $home . $encoded, LegacyUrls::redirect_target( $encoded, $home ), 'an encoded path is kept as it is' );
 		$this->assertSame( $home . $encoded, LegacyUrls::redirect_target( '/product-category/شارژر/', $home ), 'a raw UTF-8 path is encoded' );
 		$this->assertSame( 'http://127.0.0.1:8765/en/shop/', LegacyUrls::redirect_target( '/en/shop/', 'http://127.0.0.1:8765' ), 'port and language prefix kept' );
@@ -105,12 +116,19 @@ final class LegacyUrlsTest extends TestCase {
 
 		$paths = LegacyUrls::list_paths( $file );
 		$this->assertGreaterThan( 0, count( $paths ) );
+		$paged = 0;
 		foreach ( $paths as $path ) {
 			parse_str( (string) wp_parse_url( $path, PHP_URL_QUERY ), $query );
 			if ( ! LegacyUrls::has_legacy_param( array_map( 'strval', array_keys( $query ) ) ) ) {
 				$this->fail( 'not an old filter URL: ' . $path );
 			}
+			$request = (string) wp_parse_url( $path, PHP_URL_PATH );
+			$paged  += 1 === preg_match( '#/page/[0-9]+/?$#', $request ) ? 1 : 0;
+			if ( 1 === preg_match( '#/page/[0-9]+/?$#', LegacyUrls::redirect_target( $request, 'https://gadgetim.ir' ) ) ) {
+				$this->fail( 'lands on a paged list: ' . $path );
+			}
 		}
+		$this->assertGreaterThan( 0, $paged, 'the list holds paged addresses, so the check above means something' );
 
 		$xml = LegacyUrls::sitemap_xml( $paths, 'https://gadgetim.ir', LegacyUrls::REDIRECT_LIVE_SINCE );
 		$this->assertSame( count( $paths ), $this->parse( $xml )->getElementsByTagName( 'url' )->length, 'one <url> per address' );
