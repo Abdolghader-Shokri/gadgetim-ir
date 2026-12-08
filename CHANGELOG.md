@@ -7,6 +7,19 @@ Every delivery of the plugin and the theme to the live site is a numbered releas
 
 The release steps are in the README, under "Release". The newest release comes first.
 
+## 1.14.1 — 2026-12-08
+
+A fix to the 1.14.0 redirect of the old filter addresses.
+
+**A paged old filter address now lands on the first page of its listing.** The old theme paged the filtered list, for example `/shop/page/7/?dina_brand=…`. Until now the 301 kept the path and dropped only the query string, so it sent the visitor and Google to page 7 of the unfiltered list. What we saw on 2026-12-08:
+- 139 of the 954 old addresses in `data/old-urls.txt` end in `/page/2/` to `/page/7/`: 138 under `/shop/` and one under the computer-accessories category.
+- On the live site `/shop/page/7/` and that category's `/page/2/` answer 404. So 4 of the listed addresses ended in a 301 and then a 404. The other 135 landed on a page of the unfiltered list, with products other than the ones Google had indexed.
+- The Search Console "Not found (404)" report already held 11 old paged addresses. Google crawled them from 2026-11-05 to 11-13, before their 301 went live.
+
+`LegacyUrls::redirect_target()` now also drops a trailing `/page/N/`. So `/shop/page/7/?dina_brand=…` goes to `/shop/`, and `/en/shop/page/2/?dina_brand=…` goes to `/en/shop/`. `Redirects::drop_legacy_params()`, the fallback on `parse_request`, now calls the same function, so both paths send the same target. Every other address, and the sitemap, behave as in 1.14.0.
+
+Tested on a scratch copy at the live version (1.14.0), with the update package applied from the command line: `tests/Catalog/LegacyUrlsTest.php`, which now also checks that no address on the list lands on a paged list, and 28 HTTP checks before and after.
+
 ## 1.14.0 — 2026-12-07
 
 One change for the move from the old site, which Search Console shows is stuck.

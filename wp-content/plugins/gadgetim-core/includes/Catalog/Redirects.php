@@ -81,13 +81,13 @@ final class Redirects {
 		if ( ! $legacy ) {
 			return;
 		}
-		// The raw request path keeps a language prefix (/en/…); wp_safe_redirect() only allows the site's host.
+		// The raw request path keeps a language prefix (/en/…). The target is the early check's: the site's
+		// host, no query string, no trailing /page/N/ (LegacyUrls::redirect_target(), 1.14.1); wp_safe_redirect()
+		// only allows the site's host.
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( (string) $_SERVER['REQUEST_URI'] ) : '/';
 		$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
-		$home = wp_parse_url( home_url( '/' ) );
-		$base = ( $home['scheme'] ?? 'http' ) . '://' . ( $home['host'] ?? '' ) . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
-		if ( wp_safe_redirect( $base . ( '' !== $path ? $path : '/' ), 301, 'Gadgetim' ) ) {
+		if ( wp_safe_redirect( LegacyUrls::redirect_target( '' !== $path ? $path : '/', (string) get_option( 'home' ) ), 301, 'Gadgetim' ) ) {
 			exit;
 		}
 	}
