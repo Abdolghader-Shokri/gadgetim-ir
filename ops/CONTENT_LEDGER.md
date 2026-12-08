@@ -62,6 +62,33 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
 
+### 2026-12-08 (twelfth run, skill 2.0.0: bottleneck = still the site move; old-URL sitemap submitted, 1.14.1)
+
+- No keyword was chosen for a new or improved page, on purpose: the bottleneck is still the move from the old site.
+  - 1.14.0 is live since 2026-12-07 13:22 UTC (style.css Last-Modified). Checked 2026-12-08: old filter URLs get the
+    early 301 for GET and HEAD (`X-Redirect-By: Gadgetim`); `/old-urls-sitemap.xml` answers 200 with 954 URLs.
+  - Search Console data still ends before the upload (Performance and Crawl stats to 12-06, Pages to 12-04): old
+    `dina_` URLs took 280 of 1,224 page impressions (22.9%) in the 28 days 11-09..12-06; 306 such 301s were crawled
+    in 90 days, at 831 ms on average. Details: `ops/EXPERIMENTS.md` EXP-5.
+- With the owner's yes, `old-urls-sitemap.xml` was submitted in Search Console (about 19:50 UTC). Google read it at
+  once: Success, 954 discovered pages (C10).
+- Found and fixed: 139 of the 954 old addresses are paged (138 `/shop/page/2/`..`/page/7/`, one computer-accessories
+  `/page/2/`). 1.14.0 sent them to page N of the unfiltered list; on live `/shop/page/7/` and the category's
+  `/page/2/` answer 404, so 4 listed addresses ended 301 → 404. Release 1.14.1 (PR #105) folds a trailing `/page/N/`
+  into the listing base, which is what the 2026-12-07 table below already assumed (D22).
+- Keyword worked: the car charger category, next in the request-indexing queue.
+
+  | Keyword-map phrases targeting it | Main phrases | Live URL | Action | Result |
+  |---|---|---|---|---|
+  | 235 (188 commercial, 47 buyer research; the words are on the page for 122) | شارژر فندکی، خرید شارژر فندکی، قیمت شارژر فندکی، بهترین شارژر فندکی، شارژر فندکی ماشین، شارژر فندکی فست شارژ، شارژر فندکی تایپ سی، شارژر فندکی انکر، شارژر فندکی سامسونگ، شارژر فندکی شیائومی | https://gadgetim.ir/product-category/شارژر-فندکی/ | URL Inspection: on Google, but last crawled 2026-09-04 (the old site), no user-declared canonical, referring page an old `?dina_brand` URL. Request indexing about 18:50 UTC. | «Indexing requested» (priority crawl queue) |
+
+- Search Console queries, 28 days to 12-06: 67, none with 100 impressions or more, so none was chosen from data. Top
+  non-brand: «جت فن دستی چیست» 9 impressions, «گرین لاین» 9, «روز مرد چی بخرم» 8, «شارژر گجت» 7, «اسپیکر گیمینگ» 6.
+- Request indexing queue, one URL a day after 11:30 Tehran: headphones (224 phrases) 12-09, speaker (232) 12-10.
+- No page was created or updated, and no internal link was added. Package:
+  `release/deploy/gadgetim-update-1.14.1-2026-12-08.zip` (plugin and theme 1.14.1, no content drops).
+- Report: `ops/DAILY_REPORT_2026-12-08.md`.
+
 ### 2026-12-07 (eleventh run, skill 2.0.0: bottleneck = the site move stuck on old filter URLs)
 
 - No keyword was chosen for a new or improved page, on purpose. Phase 1 stopped at indexing and crawl health:
