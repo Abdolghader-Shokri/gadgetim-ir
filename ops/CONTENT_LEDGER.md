@@ -62,6 +62,33 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
 
+### 2026-12-09 (thirteenth run, skill 2.0.0: bottleneck = indexing, Google still misses parts of the new site)
+
+- No keyword was chosen for a new or improved page, on purpose: no query reached 100 impressions in 28 days, and
+  the bottleneck is indexing, not content.
+- 1.14.1 is live since 2026-12-09 09:50:31 UTC (style.css Last-Modified; D22 closed as C11). Paged samples get a
+  301 to the listing base. A full sweep of the 954 old addresses gave 301 to 13 live pages, all 200 (one connection
+  reset, re-read at 12:40 UTC: 301). Details: `ops/EXPERIMENTS.md` EXP-5.
+- New measuring tool: `tools/keyword-progress.cjs` pairs Search Console queries with the whole keyword map
+  (33 product lines, 4,625 phrases) and adds the target pages' impressions; canary
+  `tools/keyword-progress-canary.cjs`. First run, 28 days 11-10..12-07: 73 visible queries (171 of 808 impressions);
+  exact 9, part-of 9, contains 1, head 30, none 24; 17 lines with queries, 29 with target-page impressions, 4 with
+  none at all (smart glasses, popcorn maker, multi-tool axe, multi shovel). Table: `ops/KEYWORD_MAP.md`.
+- Keywords worked:
+
+  | Line (map phrases) | Live URL | Action | Result |
+  |---|---|---|---|
+  | Smart glasses (193) | https://gadgetim.ir/product/عینک-هوشمند-گرین-لاین-green-lion-barcelona-2/ | URL Inspection | "URL is unknown to Google", no referring sitemap or page. Live: 200, self canonical, in the product sitemap. Request indexing queued for 12-10; optional category decision D23. |
+  | Headphones (224) | https://gadgetim.ir/product-category/هدفون/ | URL Inspection; request indexing three times | Last crawl 2026-10-24 (the old site). Two "Oops! Something went wrong", live test fine, then "Quota Exceeded". Queued for 12-11. |
+  | 11 big categories (EXP-1, weekly) | the category URLs in EXP-1 | `site:` check | 10 of 11 show the new title (12-04: 6); only headphones is stale. Shaver and car charger were re-crawled two to three minutes after their requests. |
+
+- Weekly fixed rank list, rows 1–8 of 16: «گجتیم» #1 (gajetim.ir now #2, was #4); PD-HSM20 about #19 (baseline
+  about #11); rows 3–8 not in the first 35–46. Google answered 429 on row 8, so rows 9–16 were not measured.
+- Speed: midday server build time 0.8–1.0 s (median), against 0.5 s at 07:51 Tehran on 12-06; CrUX phone LCP p75
+  2,702 ms. Still no page cache (D20).
+- No page was created or updated, no internal link was added, and there is no package today.
+- Reports: `ops/DAILY_REPORT_2026-12-09.md` and `ops/WEEKLY_REPORT_2026-12-09.md`.
+
 ### 2026-12-08 (twelfth run, skill 2.0.0: bottleneck = still the site move; old-URL sitemap submitted, 1.14.1)
 
 - No keyword was chosen for a new or improved page, on purpose: the bottleneck is still the move from the old site.
