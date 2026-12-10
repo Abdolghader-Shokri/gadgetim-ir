@@ -62,6 +62,30 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
 
+### 2026-12-10 (fourteenth run, skill 2.0.0: bottleneck = indexing, plus release 1.15.0 and an exact owner guide)
+
+- The owner asked for every task of theirs "with name, address and how to do it", and for nothing to be left out.
+- No keyword was chosen for a new or improved page: still no query with 100 impressions in 28 days, and Search
+  Console's performance data did not move past 2026-12-07.
+- Keywords worked:
+
+  | Line (map phrases) | Live URL | Action | Result |
+  |---|---|---|---|
+  | Smart glasses (193) | https://gadgetim.ir/product/عینک-هوشمند-گرین-لاین-green-lion-barcelona-2/ | URL Inspection, then Request indexing at 08:02 UTC | Still "URL is unknown to Google" before the request; "Indexing requested" accepted. The product is out of stock on the live site. |
+  | Headphones (224) | https://gadgetim.ir/product-category/هدفون/ | URL Inspection only | Last crawl still 2026-10-24 (old site). Request on 12-11. |
+  | 8 exact-model phrases (fixed list rows 9-16) | the product pages in `ops/BASELINE.md` | Weekly rank check, 19 result pages, no 429 | Not in the first 16-46 results, as at baseline. Digikala and Torob are on page one for all 8. |
+
+- Release 1.15.0 (PR #108, tag `v1.15.0` on bb9b058, package `gadgetim-update-1.15.0-2026-12-10.zip`, sha256
+  603b781a…): WooCommerce's placeholder sale end date (2027-12-31) leaves the product markup, a scheduled sale gets
+  its real start (`validFrom`; Search Console: "Missing field validFrom" on all 60 merchant listings, EXP-6); the
+  order-tracking page is never page-cached; a package purges the page cache. Tested on a scratch copy at live 1.14.1.
+  Upload is D24.
+- Owner guide with direct addresses and steps for every open decision:
+  `release/deploy/کارهای-شما-با-نشانی-و-روش-۱۴۰۵-۰۹-۱۹.md`.
+- Search Console: Pages report updated to 2026-12-07 (Page with redirect 5,504 → 6,375); daily 301 crawls Dec 1-8:
+  15, 12, 13, 13, 8, 12, 19, 23 (`ops/gsc/crawl-301-daily-2026-12-10.csv`); Merchant listings 60 valid.
+- No page was created or updated and no internal link was added. Reports: `ops/DAILY_REPORT_2026-12-10.md`.
+
 ### 2026-12-09 (thirteenth run, skill 2.0.0: bottleneck = indexing, Google still misses parts of the new site)
 
 - No keyword was chosen for a new or improved page, on purpose: no query reached 100 impressions in 28 days, and
