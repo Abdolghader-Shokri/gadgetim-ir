@@ -249,6 +249,40 @@ final class Cache {
 		add_action( 'gadgetim_settings_saved', [ self::class, 'purge_all' ], 10, 0 );
 		add_action( 'transition_comment_status', [ self::class, 'on_comment_status' ], 10, 3 );
 		add_action( 'comment_post', [ self::class, 'on_comment_post' ], 10, 2 );
+		add_action( 'template_redirect', [ self::class, 'keep_forms_uncached' ], 0 );
+	}
+
+	/**
+	 * template_redirect (0): the order-tracking page (WooCommerce's [woocommerce_order_tracking])
+	 * is never page-cached. Its form carries a one-time security code that WordPress rejects after
+	 * 12 to 24 hours, so a cached copy would answer "form expired" (LiteSpeed Cache guide of
+	 * 2026-12-06, D20). Every language version is the same page, so all of them are covered.
+	 */
+	public static function keep_forms_uncached(): void {
+		if ( ! is_singular() ) {
+			return;
+		}
+		$post = get_queried_object();
+		if ( ! $post instanceof WP_Post || ! has_shortcode( (string) $post->post_content, 'woocommerce_order_tracking' ) ) {
+			return;
+		}
+		self::no_cache( 'order tracking form' );
+	}
+
+	/**
+	 * Marks the current response as not cacheable for every supported page cache: the
+	 * DONOTCACHEPAGE constant, no-cache headers, and LiteSpeed Cache's own control.
+	 *
+	 * @param string $reason Shown by LiteSpeed Cache in its debug log.
+	 */
+	public static function no_cache( string $reason ): void {
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		if ( ! headers_sent() ) {
+			nocache_headers();
+		}
+		do_action( 'litespeed_control_set_nocache', 'gadgetim: ' . $reason );
 	}
 
 	/**

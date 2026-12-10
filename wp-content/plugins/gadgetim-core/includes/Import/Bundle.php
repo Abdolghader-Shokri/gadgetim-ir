@@ -42,6 +42,7 @@ declare( strict_types=1 );
 namespace Gadgetim\Core\Import;
 
 use Automatic_Upgrader_Skin;
+use Gadgetim\Core\Support\Cache;
 use Plugin_Upgrader;
 use Theme_Upgrader;
 use WP_Error;
@@ -249,6 +250,11 @@ final class Bundle {
 		$plan   = self::unpack( $path, $work, $result['errors'] );
 		$status = null !== $plan && self::install( $plan, $result ) ? 'done' : 'failed';
 		self::remove_work( $work );
+		if ( 'done' === $status ) {
+			// Pages cached before the update would keep the old markup for the whole cache
+			// lifetime (LiteSpeed Cache guide of 2026-12-06, D20). No-op without a page cache.
+			Cache::purge_all();
+		}
 
 		$archived = Drop::archive( $path, true, $status );
 		self::remember( $sha, (string) ( $plan['release'] ?? '' ), $status, $archived );
