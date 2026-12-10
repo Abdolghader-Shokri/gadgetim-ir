@@ -463,7 +463,7 @@ final class JsonLd {
 	 * woocommerce_structured_data_product (30): Toman → Rial in every offer, and a description
 	 * within Google's 5,000-character limit (WooCommerce copies the short description, which on
 	 * the imported products often holds the whole article: "Invalid string length" in the Rich
-	 * Results Test, 2026-11-12).
+	 * Results Test, 2026-11-12). Sale dates only as the shop set them (sale_dates()).
 	 *
 	 * @param mixed $markup  Product markup.
 	 * @param mixed $product Product.
@@ -480,6 +480,9 @@ final class JsonLd {
 		if ( ! empty( $markup['offers'] ) && is_array( $markup['offers'] ) ) {
 			$markup['offers'] = self::to_rial( $markup['offers'] );
 			$markup['offers'] = self::list_price_as_shown( $markup['offers'] );
+			if ( $product instanceof WC_Product ) {
+				$markup['offers'] = self::sale_dates( $markup['offers'], self::sale_start( $product ), self::placeholder_end() );
+			}
 		}
 		// A copy is not the brand's own product: the page names the brand it copies next to its
 		// «Not original» label, the data names no brand (Google's merchant listings refuse goods that
@@ -536,6 +539,75 @@ final class JsonLd {
 			);
 		}
 		return $offers;
+	}
+
+	/**
+	 * Sale dates as the shop set them (2026-12-10). WooCommerce writes an end date into every offer
+	 * (priceValidUntil, and validThrough on each price specification). Unless the shop scheduled
+	 * the sale, that date is a placeholder, 31 December of next year (WC_Structured_Data). Google
+	 * reads it as the end of a sale whose start is missing: Search Console listed "Missing field
+	 * validFrom (in offers)" for all 60 merchant listings on 2026-12-10.
+	 *
+	 * Placeholders go, so an offer with no schedule names no sale period. A real end stays, and a
+	 * scheduled sale gets its real start as validFrom on the offer and on the price specification
+	 * that carries the sale price (Google's merchant listing guide, "Sale duration").
+	 *
+	 * @param array<mixed> $offers      Offers of WooCommerce's product markup.
+	 * @param string       $start       Start of the shop's scheduled sale (ISO 8601), or ''.
+	 * @param string       $placeholder WooCommerce's placeholder end date (placeholder_end()).
+	 * @return array<mixed>
+	 */
+	public static function sale_dates( array $offers, string $start, string $placeholder ): array {
+		foreach ( $offers as $i => $offer ) {
+			if ( ! is_array( $offer ) ) {
+				continue;
+			}
+			if ( '' !== $placeholder && $placeholder === ( $offer['priceValidUntil'] ?? null ) ) {
+				unset( $offer['priceValidUntil'] );
+			}
+			$has_end = isset( $offer['priceValidUntil'] );
+			if ( ! empty( $offer['priceSpecification'] ) && is_array( $offer['priceSpecification'] ) ) {
+				foreach ( $offer['priceSpecification'] as $j => $spec ) {
+					if ( ! is_array( $spec ) ) {
+						continue;
+					}
+					if ( '' !== $placeholder && $placeholder === ( $spec['validThrough'] ?? null ) ) {
+						unset( $spec['validThrough'] );
+					}
+					$type    = (string) ( $spec['priceType'] ?? '' );
+					$is_list = false !== stripos( $type, 'ListPrice' ) || false !== stripos( $type, 'StrikethroughPrice' );
+					if ( '' !== $start && ! $is_list && isset( $spec['validThrough'] ) ) {
+						$spec['validFrom'] = $start;
+					}
+					$offer['priceSpecification'][ $j ] = $spec;
+				}
+			}
+			if ( '' !== $start && $has_end ) {
+				$offer['validFrom'] = $start;
+			}
+			$offers[ $i ] = $offer;
+		}
+		return $offers;
+	}
+
+	/**
+	 * Start of the shop's own sale schedule for a product (ISO 8601), or '' when the product is not
+	 * on sale, the sale has no end date, or no start was set.
+	 */
+	public static function sale_start( WC_Product $product ): string {
+		if ( ! $product->is_on_sale() || ! $product->get_date_on_sale_to() ) {
+			return '';
+		}
+		$from = $product->get_date_on_sale_from();
+		return $from ? $from->format( DATE_ATOM ) : '';
+	}
+
+	/**
+	 * The end date WooCommerce writes when the shop set none: 31 December of next year, the same
+	 * expression as WC_Structured_Data::generate_product_data() (WooCommerce 11.3).
+	 */
+	public static function placeholder_end(): string {
+		return gmdate( 'Y-12-31', time() + YEAR_IN_SECONDS );
 	}
 
 	/**

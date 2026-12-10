@@ -7,6 +7,29 @@ Every delivery of the plugin and the theme to the live site is a numbered releas
 
 The release steps are in the README, under "Release". The newest release comes first.
 
+## 1.15.0 — 2026-12-10
+
+One fix to the product markup, and the two changes that the LiteSpeed Cache guide of 2026-12-06 (D20) promised for the next package.
+
+**Sale dates only as the shop set them.** What Search Console showed on 2026-12-10: all 60 merchant listings carry "Missing field "validFrom" (in "offers")".
+- WooCommerce 11.3 writes an end date into every offer: `priceValidUntil`, and `validThrough` on each price specification. Unless a sale is scheduled, that date is a placeholder, 31 December of next year. Today it is 2027-12-31, on products on sale and on products not on sale alike.
+- Google's merchant listing guide ("Sale duration") reads these dates as the period of a sale and asks for its start. The shop schedules no sales, so the markup claimed a sale that ends on 2027-12-31, which the page never shows.
+
+`Seo\JsonLd::sale_dates()` now drops the placeholder from the offer and from every price specification. A scheduled sale keeps its real end and gets its real start as `validFrom`, on the offer and on the price specification that carries the sale price. Prices, the ListPrice rule (`list_price_as_shown()`), availability and everything else in the markup stay as they were.
+
+**The order-tracking page is never page-cached (new).** Its form carries a WordPress security code that expires after 12 to 24 hours. A cached copy could answer "form expired". `Support\Cache::keep_forms_uncached()` runs on `template_redirect` and marks a page that holds `[woocommerce_order_tracking]` as not cacheable for every supported page cache: the `DONOTCACHEPAGE` constant, no-cache headers, and LiteSpeed Cache's `litespeed_control_set_nocache`. The Persian, English and Arabic versions are the same page, so all three are covered.
+
+**An update package empties the page cache (new).** After a package is applied, `Import\Bundle::apply()` calls `Support\Cache::purge_all()`. Without it, pages cached before the update kept the old markup for the cache lifetime: up to 10 hours with the guide's settings. Without a page cache plugin this does nothing.
+
+Tested:
+- `tests/Seo/SaleDatesTest.php` (new: 6 tests, 26 assertions) and `tests/Pricing/ListPriceSchemaTest.php`.
+- On Local, read only: WooCommerce's markup of product #840 after the filters has no `priceValidUntil` and no `validThrough`, and keeps its ListPrice.
+- On a scratch copy at the live version (1.14.1, database of 2026-12-08), with the update package applied from the command line: the plugin and the theme went from 1.14.1 to 1.15.0 with no error. 15 HTTP checks before and after:
+  - the order-tracking page in all three languages now answers `Cache-Control: no-cache, must-revalidate, max-age=0, no-store, private`; the home page, the shop, a category and "About us" carry no such header, as before;
+  - a product on sale (#6503) and one not on sale (#6378) lost the 2027-12-31 dates;
+  - with a sale scheduled on the copy from 2026-12-09 to 2026-12-25, #6503 carried `validFrom` and the real end on the offer and on its sale price, and no date on its ListPrice;
+  - the old filter address still gives its 301 to `/shop/`; robots.txt, `wp-sitemap.xml`, `/old-urls-sitemap.xml` and REST answer 200; no fatal error anywhere.
+
 ## 1.14.1 — 2026-12-08
 
 A fix to the 1.14.0 redirect of the old filter addresses.
