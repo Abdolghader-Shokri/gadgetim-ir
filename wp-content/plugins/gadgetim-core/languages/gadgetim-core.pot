@@ -3114,3 +3114,119 @@ msgstr ""
 #, php-format
 msgid "text corrected: %s"
 msgstr ""
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "a package may not change the setting \"%s\"."
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+msgid "a setting entry needs \"expect\" and \"value\"."
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+msgid "the value was not accepted by the setting."
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "no product category \"%s\" on this site; nothing was changed."
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+msgid "a term entry needs a known taxonomy, \"expect\" and a new name."
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+msgid "the term at this ID on this site is a different one; nothing was changed."
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+msgid "no page has this ID on this site."
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+msgid "the page at this ID on this site is a different one; nothing was changed."
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+msgid "a page text entry needs a language and different find and replace texts."
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "the text to correct was expected %1$d times and found %2$d times; nothing was changed."
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+msgid "the translation could not be saved."
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "a package may not install the plugin \"%s\"."
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+msgid "the plugin file is missing from the package or its SHA-256 does not match; nothing was installed."
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+msgid "installing the plugin failed:"
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+msgid "the plugin was installed but could not be switched on:"
+msgstr ""
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "the site stopped with an error after the plugin was switched on, so it was switched off again: %s"
+msgstr ""
+
+#: includes/Import/Drop.php
+msgid "setting changed"
+msgstr ""
+
+#: includes/Import/Drop.php
+msgid "unchanged: the setting already had this value"
+msgstr ""
+
+#: includes/Import/Drop.php
+msgid "kept: the setting was changed on the site, so the package left it"
+msgstr ""
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "category added: %s"
+msgstr ""
+
+#: includes/Import/Drop.php
+msgid "unchanged: the product already has these categories"
+msgstr ""
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "renamed; the old name was %s"
+msgstr ""
+
+#: includes/Import/Drop.php
+msgid "unchanged: the category already has this name"
+msgstr ""
+
+#: includes/Import/Drop.php
+msgid "kept: the category was renamed on the site, so the package left it"
+msgstr ""
+
+#: includes/Import/Drop.php
+msgid "unchanged: the page already has this text"
+msgstr ""
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "installed and switched on (version %s) with the recommended settings"
+msgstr ""
+
+#: includes/Import/Drop.php
+msgid "kept: the plugin is already installed, with the settings of the site"
+msgstr ""

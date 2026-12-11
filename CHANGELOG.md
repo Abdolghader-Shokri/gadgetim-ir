@@ -7,6 +7,48 @@ Every delivery of the plugin and the theme to the live site is a numbered releas
 
 The release steps are in the README, under "Release". The newest release comes first.
 
+## 1.16.0 — 2026-12-11
+
+The owner's own tasks, done by the update package, and the store's return policy in the markup. It includes everything of 1.15.0, which never reached the live site.
+
+On 2026-12-11 the owner handed over every task and decision that waited for them («هر کاری که لازمه که من انجام بدم و یا تصمیم بگیرم رو خودت … انجامش بده»). Without a login to the dashboard, the update package is the only way to do them, so a content package can now carry them.
+
+**Owner tasks in a content package (new).** `Import\OwnerTasks` reads five new lists of a package manifest. Each entry is guarded, so nothing the shop changed by hand is overwritten:
+- `settings[]`: sets a Gadgetim setting of an allow-list only where it still has the expected value, or swaps one line of a per-language list only where that exact line is.
+- `product_cats[]`: adds categories to a product, never removes one; the product's slug guards the ID.
+- `term_names[]`: renames a product category only where it still has the expected name; its address (slug) stays.
+- `page_texts[]`: corrects a page text in Persian, English or Arabic only where the old text is found the expected number of times.
+- `plugins[]`: installs a plugin of an allow-list (only LiteSpeed Cache) that the site does not have yet, after a SHA-256 check, switches it on, configures it, and loads the site from the server. On a fatal error it is switched off again. A plugin the site already has is left with its own settings. A package with a plugin is imported only on an administrator's dashboard page load, never from WP-Cron.
+
+The dashboard box «بسته‌های گجتیم» lists every entry, in Persian and Arabic too. `tools/build-content-drop.php` and `tools/build-update-bundle.php` know the new lists.
+
+**LiteSpeed Cache settings (new).** `Support\LiteSpeed` gives the plugin the settings of the guide of 2026-12-06 (D20) through the plugin's own settings API, which also writes its `.htaccess` rules:
+- nothing is cached for logged-in users, commenters or the REST API, and there is no separate mobile cache;
+- pages are kept 10 hours, the home page and feeds 1 hour, 403 and 404 pages 1 hour, and server errors are never cached;
+- the whole cache is emptied after plugin and theme upgrades, and stale pages are never served.
+
+The settings are read back, and what was set is stored in the option `gadgetim_litespeed_setup`.
+
+**Return policy in the markup (new).** What Search Console showed on 2026-12-10: "Missing field hasMerchantReturnPolicy (in offers)" on all 60 merchant listings.
+- The site already promises «۷ روز ضمانت بازگشت» in its trust badges and in the setting `trust.return_window`.
+- `Seo\JsonLd::return_policy()` takes the number of days from that setting. It gives the OnlineStore the full policy: Iran, a finite window of 7 days, returns by mail, free returns of a defective item, and a link to the terms page. Every offer gets the smaller set Google allows there.
+- No fee amount is claimed for a return without a reason, because the shop's return shipping cost is not known.
+- Without a number in the setting, no policy is given.
+
+Tested:
+- `tests/Seo/ReturnPolicyTest.php` (new: 4 tests, 21 assertions), which caught a day count read from "1000 روز" as 100 before release.
+- `tests/Import/OwnerTasksTest.php` (new: 6 tests, 42 assertions), on a scratch copy.
+- Also on the scratch copy, all passing: `SaleDatesTest`, `ListPriceSchemaTest`, `ProductIdsTest` and `LegacyUrlsTest`. In all, 30 tests and 183 assertions.
+- A second scratch copy at the live version (1.14.1, database of 2026-12-08) took the whole update package. Code 1.14.1 → 1.16.0, then the content package: 3 settings, 1 product category, 3 category names, the terms text in three languages, and LiteSpeed Cache 7.9.4 installed and switched on. The glasses product (#6313) is not in that copy's database, so its entry was refused there.
+- HTTP checks before and after on that copy:
+  - the verification tag, the Instagram link and `sameAs` are on the home page, and «… و تلگرام» is gone in all three languages;
+  - the return policy is on the store and on an offer;
+  - the 2027-12-31 date is gone;
+  - the new terms sentence is on the page in all three languages;
+  - the order-tracking page is no-cache, and the LiteSpeed REST route answers;
+  - the old-address 301, robots.txt, the sitemaps and REST are unchanged.
+- LiteSpeed's 12 options read back exactly as set, and its `.htaccess` block (`CacheLookup on`) was written.
+
 ## 1.15.0 — 2026-12-10
 
 One fix to the product markup, and the two changes that the LiteSpeed Cache guide of 2026-12-06 (D20) promised for the next package.

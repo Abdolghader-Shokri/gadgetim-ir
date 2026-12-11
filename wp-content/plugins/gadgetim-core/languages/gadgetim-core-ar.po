@@ -3519,3 +3519,119 @@ msgstr "%s فارغ أو غير مقروء في هذا الموقع؛ لم يت�
 #, php-format
 msgid "text corrected: %s"
 msgstr "تم تصحيح النص: %s"
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "a package may not change the setting \"%s\"."
+msgstr "لا يُسمح للحزمة بتغيير الإعداد «%s»."
+
+#: includes/Import/OwnerTasks.php
+msgid "a setting entry needs \"expect\" and \"value\"."
+msgstr "يحتاج سطر الإعداد إلى «expect» و«value»."
+
+#: includes/Import/OwnerTasks.php
+msgid "the value was not accepted by the setting."
+msgstr "لم يقبل الإعداد هذه القيمة."
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "no product category \"%s\" on this site; nothing was changed."
+msgstr "لا توجد فئة منتجات «%s» في هذا الموقع؛ لم يتغير شيء."
+
+#: includes/Import/OwnerTasks.php
+msgid "a term entry needs a known taxonomy, \"expect\" and a new name."
+msgstr "يحتاج سطر الفئة إلى تصنيف معروف و«expect» واسم جديد."
+
+#: includes/Import/OwnerTasks.php
+msgid "the term at this ID on this site is a different one; nothing was changed."
+msgstr "الفئة بهذا المعرّف في هذا الموقع فئة أخرى؛ لم يتغير شيء."
+
+#: includes/Import/OwnerTasks.php
+msgid "no page has this ID on this site."
+msgstr "لا توجد صفحة بهذا المعرّف في هذا الموقع."
+
+#: includes/Import/OwnerTasks.php
+msgid "the page at this ID on this site is a different one; nothing was changed."
+msgstr "الصفحة بهذا المعرّف في هذا الموقع صفحة أخرى؛ لم يتغير شيء."
+
+#: includes/Import/OwnerTasks.php
+msgid "a page text entry needs a language and different find and replace texts."
+msgstr "يحتاج سطر نص الصفحة إلى لغة ونصّي بحث واستبدال مختلفين."
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "the text to correct was expected %1$d times and found %2$d times; nothing was changed."
+msgstr "كان النص المطلوب تصحيحه متوقعًا %1$d مرة ووُجد %2$d مرة؛ لم يتغير شيء."
+
+#: includes/Import/OwnerTasks.php
+msgid "the translation could not be saved."
+msgstr "تعذّر حفظ الترجمة."
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "a package may not install the plugin \"%s\"."
+msgstr "لا يُسمح للحزمة بتثبيت الإضافة «%s»."
+
+#: includes/Import/OwnerTasks.php
+msgid "the plugin file is missing from the package or its SHA-256 does not match; nothing was installed."
+msgstr "ملف الإضافة غير موجود في الحزمة أو أن SHA-256 لا يطابق؛ لم يُثبَّت شيء."
+
+#: includes/Import/OwnerTasks.php
+msgid "installing the plugin failed:"
+msgstr "فشل تثبيت الإضافة:"
+
+#: includes/Import/OwnerTasks.php
+msgid "the plugin was installed but could not be switched on:"
+msgstr "ثُبّتت الإضافة لكن تعذّر تفعيلها:"
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "the site stopped with an error after the plugin was switched on, so it was switched off again: %s"
+msgstr "توقف الموقع بخطأ بعد تفعيل الإضافة، فأُعيد تعطيلها: %s"
+
+#: includes/Import/Drop.php
+msgid "setting changed"
+msgstr "تم تغيير الإعداد"
+
+#: includes/Import/Drop.php
+msgid "unchanged: the setting already had this value"
+msgstr "دون تغيير: كان للإعداد هذه القيمة من قبل"
+
+#: includes/Import/Drop.php
+msgid "kept: the setting was changed on the site, so the package left it"
+msgstr "أُبقي: تغيّر هذا الإعداد في الموقع، فتركته الحزمة"
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "category added: %s"
+msgstr "أُضيفت الفئة: %s"
+
+#: includes/Import/Drop.php
+msgid "unchanged: the product already has these categories"
+msgstr "دون تغيير: للمنتج هذه الفئات من قبل"
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "renamed; the old name was %s"
+msgstr "تغيّر الاسم؛ كان الاسم السابق «%s»"
+
+#: includes/Import/Drop.php
+msgid "unchanged: the category already has this name"
+msgstr "دون تغيير: للفئة هذا الاسم من قبل"
+
+#: includes/Import/Drop.php
+msgid "kept: the category was renamed on the site, so the package left it"
+msgstr "أُبقيت: تغيّر اسم هذه الفئة في الموقع، فتركتها الحزمة"
+
+#: includes/Import/Drop.php
+msgid "unchanged: the page already has this text"
+msgstr "دون تغيير: للصفحة هذا النص من قبل"
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "installed and switched on (version %s) with the recommended settings"
+msgstr "ثُبّتت وفُعّلت (الإصدار %s) بالإعدادات الموصى بها"
+
+#: includes/Import/Drop.php
+msgid "kept: the plugin is already installed, with the settings of the site"
+msgstr "أُبقيت: الإضافة مثبتة من قبل، بإعدادات الموقع"

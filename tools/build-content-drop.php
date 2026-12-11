@@ -56,7 +56,9 @@ if ( 2 !== count( $args ) ) {
 }
 [ $out, $list ] = $args;
 $want = json_decode( (string) file_get_contents( $list ), true );
-if ( ! is_array( $want ) || ( empty( $want['posts'] ) && empty( $want['terms'] ) && empty( $want['stock'] ) && empty( $want['brands'] ) && empty( $want['product_texts'] ) ) ) {
+$owner_keys = [ 'settings', 'product_cats', 'term_names', 'page_texts', 'plugins' ];
+$has_owner  = is_array( $want ) && (bool) array_filter( array_map( static fn( string $k ): bool => ! empty( $want[ $k ] ), $owner_keys ) );
+if ( ! is_array( $want ) || ( empty( $want['posts'] ) && empty( $want['terms'] ) && empty( $want['stock'] ) && empty( $want['brands'] ) && empty( $want['product_texts'] ) && ! $has_owner ) ) {
 	fwrite( STDERR, "bad list: $list\n" );
 	exit( 1 );
 }
@@ -277,6 +279,58 @@ foreach ( (array) ( $want['product_texts'] ?? [] ) as $n => $row ) {
 	];
 }
 
+// The owner's own tasks (gadgetim-core Import\OwnerTasks, 2026-12-11). The IDs and guards are the live
+// site's: these entries name things that may not exist on Local, so they are checked for shape only,
+// and the live site checks every guard before it changes anything.
+$owner = [];
+foreach ( (array) ( $want['settings'] ?? [] ) as $n => $row ) {
+	$key = is_array( $row ) ? (string) ( $row['key'] ?? '' ) : '';
+	$ok  = in_array( $key, Gadgetim\Core\Import\OwnerTasks::SETTINGS, true )
+		&& ( is_array( $row['replace_item'] ?? null ) || ( array_key_exists( 'expect', $row ) && array_key_exists( 'value', $row ) ) );
+	if ( ! $ok ) {
+		$problems[] = "settings[$n]: needs an allowed \"key\", and \"expect\" with \"value\", or \"replace_item\"";
+		continue;
+	}
+	$owner['settings'][] = $row;
+}
+foreach ( (array) ( $want['product_cats'] ?? [] ) as $n => $row ) {
+	if ( ! is_array( $row ) || (int) ( $row['id'] ?? 0 ) <= 0 || '' === (string) ( $row['slug'] ?? '' ) || empty( $row['add'] ) ) {
+		$problems[] = "product_cats[$n]: needs the live \"id\", the product's \"slug\" as a guard, and \"add\"";
+		continue;
+	}
+	$owner['product_cats'][] = $row;
+}
+foreach ( (array) ( $want['term_names'] ?? [] ) as $n => $row ) {
+	if ( ! is_array( $row ) || ! in_array( (string) ( $row['taxonomy'] ?? '' ), Gadgetim\Core\Import\OwnerTasks::TAXONOMIES, true ) || (int) ( $row['id'] ?? 0 ) <= 0 || '' === (string) ( $row['slug'] ?? '' ) || ! array_key_exists( 'expect', $row ) || '' === trim( (string) ( $row['name'] ?? '' ) ) ) {
+		$problems[] = "term_names[$n]: needs \"taxonomy\", the live \"id\", \"slug\", \"expect\" and \"name\"";
+		continue;
+	}
+	$owner['term_names'][] = $row;
+}
+foreach ( (array) ( $want['page_texts'] ?? [] ) as $n => $row ) {
+	if ( ! is_array( $row ) || (int) ( $row['id'] ?? 0 ) <= 0 || '' === (string) ( $row['slug'] ?? '' ) || ! in_array( (string) ( $row['lang'] ?? '' ), [ 'fa', 'en', 'ar' ], true ) || '' === (string) ( $row['find'] ?? '' ) || ( $row['find'] ?? '' ) === ( $row['replace'] ?? '' ) ) {
+		$problems[] = "page_texts[$n]: needs the live \"id\", \"slug\", \"lang\", and different \"find\" and \"replace\"";
+		continue;
+	}
+	$owner['page_texts'][] = $row;
+}
+foreach ( (array) ( $want['plugins'] ?? [] ) as $n => $row ) {
+	$slug = is_array( $row ) ? (string) ( $row['slug'] ?? '' ) : '';
+	$src  = is_array( $row ) ? (string) ( $row['file'] ?? '' ) : '';
+	if ( ! isset( Gadgetim\Core\Import\OwnerTasks::PLUGINS[ $slug ] ) || ! is_file( $src ) || '' === (string) ( $row['version'] ?? '' ) ) {
+		$problems[] = "plugins[$n]: needs an allowed \"slug\", the local zip in \"file\" and its \"version\"";
+		continue;
+	}
+	$name                 = 'plugins/' . basename( $src );
+	$files[ $name ]       = $src;
+	$owner['plugins'][] = [
+		'slug'    => $slug,
+		'file'    => $name,
+		'sha256'  => hash_file( 'sha256', $src ),
+		'version' => (string) $row['version'],
+	];
+}
+
 if ( $problems ) {
 	fwrite( STDERR, implode( "\n", $problems ) . "\n" );
 	exit( 1 );
@@ -297,11 +351,14 @@ $manifest = array_filter(
 		'stock'   => $stock,
 		'brands'  => $brands,
 		'product_texts' => $texts,
-	]
+	] + $owner
 );
 $zip->addFromString( 'manifest.json', (string) wp_json_encode( $manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT ) );
 foreach ( $files as $name => $src ) {
 	$zip->addFile( $src, $name );
 }
 $zip->close();
-printf( "%s: %d page(s), %d term text(s), %d image(s), %d stock entr(ies), %d brand(s), %d product text(s)\n", $out, count( $posts ), count( $terms ), count( $files ), count( $stock ), count( $brands ), count( $texts ) );
+printf( "%s: %d page(s), %d term text(s), %d file(s), %d stock entr(ies), %d brand(s), %d product text(s)\n", $out, count( $posts ), count( $terms ), count( $files ), count( $stock ), count( $brands ), count( $texts ) );
+foreach ( $owner as $key => $rows ) {
+	printf( "  %s: %d\n", $key, count( $rows ) );
+}

@@ -39,7 +39,7 @@ const CODE     = [
 	'plugin' => [ 'name' => 'gadgetim-core', 'entry' => 'gadgetim-core/gadgetim-core.php' ],
 	'theme'  => [ 'name' => 'gadgetim-theme', 'entry' => 'gadgetim/style.css' ],
 ];
-const DROP_LISTS = [ 'products', 'pages', 'media', 'posts', 'terms', 'stock', 'brands', 'product_texts' ];
+const DROP_LISTS = [ 'products', 'pages', 'media', 'posts', 'terms', 'stock', 'brands', 'product_texts', 'settings', 'product_cats', 'term_names', 'page_texts', 'plugins' ];
 
 /**
  * Prints a Persian error and stops.
