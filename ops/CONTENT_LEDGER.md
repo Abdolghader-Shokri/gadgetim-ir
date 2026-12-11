@@ -62,6 +62,35 @@ own model query. Batches: 2026-11-11 to 2026-11-25 (mahsool 2–23).
 
 Each run lists the keywords chosen (at most five), the decision and the evidence. Newest first.
 
+### 2026-12-11 (fifteenth run, skill 2.0.0: the owner delegated their own tasks; release 1.16.0)
+
+- The owner wrote: «هر کاری که لازمه که من انجام بدم و یا تصمیم بگیرم رو خودت … انجامش بده». Without a dashboard
+  or host login (we never type passwords), the update package now carries the owner's dashboard tasks
+  (gadgetim-core 1.16.0, `Import\OwnerTasks`). Decisions taken for the owner: `ops/DECISIONS.md`, 2026-12-11 table.
+- Keywords and pages worked:
+
+  | Line (map phrases) | Live URL | Action | Result |
+  |---|---|---|---|
+  | Smart glasses (193) | https://gadgetim.ir/product/عینک-هوشمند-گرین-لاین-green-lion-barcelona-2/ | URL Inspection after yesterday's request | Indexed: crawled 2026-12-10 11:32:48 Tehran, seconds after the request. Package adds the audio-video category (D23). |
+  | Headphones (224) | https://gadgetim.ir/product-category/هدفون/ | Request indexing, ~10:12 UTC | Accepted. |
+  | Electric toothbrush / water flosser category | https://gadgetim.ir/product-category/زیبایی-و-سلامت/لوازم-برقی-شخصی/مسواک-برقی/ (#112) | Rename in the package | «واترجت دندان و مسواک برقی» (EXP-8). |
+  | Car inverter category | https://gadgetim.ir/product-category/لوازم-جانبی-خودرو/اینورتر-و-مبدل-برق/ (#98) | Rename in the package | «اینورتر ماشین و مبدل برق» (EXP-8). |
+  | Lavalier microphone category | https://gadgetim.ir/product-category/گجت-های-صوتی-وتصویری/تجهیزات-استودیو/میکروفون/ (#111) | Rename in the package | «میکروفون یقه‌ای» (EXP-8). |
+  | Phone holder category | https://gadgetim.ir/product-category/پایه-نگهدارنده-گوشی/ | HS30 #840 added by the package | Category had 1 product (D12). |
+
+- Release 1.16.0 (PR #110, tag v1.16.0 on 3804b26; package `gadgetim-update-1.16.0-2026-12-11.zip`, sha256
+  effb7d80…, includes 1.15.0):
+  - owner entries: GSC verification tag, Instagram username, Telegram promise removed, two product categories,
+    three category names, and the terms return paragraph in fa/en/ar;
+  - LiteSpeed Cache 7.9.4 installed and configured as in the 2026-12-06 guide (D20);
+  - `MerchantReturnPolicy` from the 7-day promise (EXP-7).
+  - Tested on two scratch copies at live 1.14.1: 30 tests / 183 assertions, plus HTTP checks before and after.
+    Upload is D25.
+- Search Console: 28 days to 2026-12-09 = 75 clicks, 889 impressions, CTR 8.4%, position 18.6. Daily 301 crawls
+  on Dec 9 = 9. Security and Manual actions clean.
+- Weekly rank checks were done on 12-09 and 12-10; not repeated. No new page or internal link.
+- Reports: `ops/DAILY_REPORT_2026-12-11.md`.
+
 ### 2026-12-10 (fourteenth run, skill 2.0.0: bottleneck = indexing, plus release 1.15.0 and an exact owner guide)
 
 - The owner asked for every task of theirs "with name, address and how to do it", and for nothing to be left out.
