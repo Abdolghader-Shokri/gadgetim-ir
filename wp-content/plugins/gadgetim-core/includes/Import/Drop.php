@@ -216,6 +216,10 @@ final class Drop {
 		$packages = array_merge( glob( $dir . '/*.zip' ) ?: [], glob( $dir . '/*/manifest.json' ) ?: [] );
 		// Update packages wait for an administrator's dashboard page load (Bundle).
 		$packages = array_values( array_filter( $packages, static fn( string $p ): bool => ! Bundle::is_bundle( $p ) ) );
+		// A package that installs a plugin waits for an administrator's dashboard page load.
+		if ( wp_doing_cron() || ! current_user_can( 'install_plugins' ) || ! current_user_can( 'activate_plugins' ) ) {
+			$packages = array_values( array_filter( $packages, static fn( string $p ): bool => ! OwnerTasks::needs_admin( self::manifest_of( $p ) ) ) );
+		}
 		if ( ! $packages || get_transient( self::LOCK ) ) {
 			return [];
 		}
@@ -245,6 +249,24 @@ final class Drop {
 	}
 
 	/**
+	 * The manifest of a waiting package (zip or extracted folder), or [] when unreadable.
+	 */
+	public static function manifest_of( string $path ): array {
+		if ( str_ends_with( strtolower( $path ), '.zip' ) ) {
+			$zip = new ZipArchive();
+			if ( true !== $zip->open( $path ) ) {
+				return [];
+			}
+			$json = (string) $zip->getFromName( 'manifest.json' );
+			$zip->close();
+		} else {
+			$json = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
+		}
+		$data = json_decode( $json, true );
+		return is_array( $data ) ? $data : [];
+	}
+
+	/**
 	 * Imports one package (zip file or extracted folder) and moves it aside.
 	 */
 	public static function import_package( string $path ): array {
@@ -268,7 +290,11 @@ final class Drop {
 		$stock    = is_array( $data ) && is_array( $data['stock'] ?? null ) ? $data['stock'] : [];
 		$brands   = is_array( $data ) && is_array( $data['brands'] ?? null ) ? $data['brands'] : [];
 		$texts    = is_array( $data ) && is_array( $data['product_texts'] ?? null ) ? $data['product_texts'] : [];
-		if ( ! is_array( $data ) || (int) ( $data['version'] ?? 0 ) !== self::VERSION || ( ! $products && ! $pages && ! $media && ! $posts && ! $terms && ! $stock && ! $brands && ! $texts ) ) {
+		$owner    = [];
+		foreach ( [ 'settings', 'product_cats', 'term_names', 'page_texts', 'plugins' ] as $key ) {
+			$owner[ $key ] = is_array( $data ) && is_array( $data[ $key ] ?? null ) ? $data[ $key ] : [];
+		}
+		if ( ! is_array( $data ) || (int) ( $data['version'] ?? 0 ) !== self::VERSION || ( ! $products && ! $pages && ! $media && ! $posts && ! $terms && ! $stock && ! $brands && ! $texts && ! array_filter( $owner ) ) ) {
 			if ( $read ) {
 				$result['errors'][] = __( 'manifest.json is missing or not a version 1 package.', 'gadgetim-core' );
 			}
@@ -308,6 +334,29 @@ final class Drop {
 			}
 			if ( $brand_changed || $text_changed ) {
 				Cache::purge_all();
+			}
+			// The owner's own tasks (OwnerTasks): settings, categories, names, page texts, plugins.
+			$owner_changed = false;
+			foreach ( $owner['settings'] as $s ) {
+				$item          = is_array( $s ) ? OwnerTasks::import_setting( $s ) : [ 'error' => 'invalid entry' ];
+				$owner_changed = $owner_changed || 'setting' === ( $item['action'] ?? '' );
+				self::collect( $result, $item, '' );
+			}
+			foreach ( $owner['product_cats'] as $c ) {
+				self::collect( $result, is_array( $c ) ? OwnerTasks::import_product_cats( $c ) : [ 'error' => 'invalid entry' ], '' );
+			}
+			foreach ( $owner['term_names'] as $t ) {
+				self::collect( $result, is_array( $t ) ? OwnerTasks::import_term_name( $t ) : [ 'error' => 'invalid entry' ], '' );
+			}
+			foreach ( $owner['page_texts'] as $t ) {
+				self::collect( $result, is_array( $t ) ? OwnerTasks::import_page_text( $t ) : [ 'error' => 'invalid entry' ], '' );
+			}
+			if ( $owner_changed ) {
+				Cache::purge_all();
+			}
+			// Plugins last: everything above is in place before a page cache starts.
+			foreach ( $owner['plugins'] as $p ) {
+				self::collect( $result, is_array( $p ) && $read ? OwnerTasks::import_plugin( $p, $read ) : [ 'error' => 'invalid entry' ], '' );
 			}
 			// Stock last: it also covers the products this package created.
 			foreach ( $stock as $s ) {
@@ -1768,6 +1817,22 @@ final class Drop {
 			/* translators: %s: version number */
 			'code_same'     => sprintf( __( 'already version %s', 'gadgetim-core' ), (string) ( $i['to'] ?? '' ) ),
 			'queued'        => __( 'content package: imported right after this', 'gadgetim-core' ),
+			'setting'          => __( 'setting changed', 'gadgetim-core' ),
+			'setting_same'     => __( 'unchanged: the setting already had this value', 'gadgetim-core' ),
+			'setting_kept'     => __( 'kept: the setting was changed on the site, so the package left it', 'gadgetim-core' ),
+			/* translators: %s: category names */
+			'categories'       => sprintf( __( 'category added: %s', 'gadgetim-core' ), (string) ( $i['category'] ?? '' ) ),
+			'categories_same'  => __( 'unchanged: the product already has these categories', 'gadgetim-core' ),
+			/* translators: %s: the old name */
+			'term_name'        => sprintf( __( 'renamed; the old name was %s', 'gadgetim-core' ), (string) ( $i['from'] ?? '' ) ),
+			'term_name_same'   => __( 'unchanged: the category already has this name', 'gadgetim-core' ),
+			'term_name_kept'   => __( 'kept: the category was renamed on the site, so the package left it', 'gadgetim-core' ),
+			/* translators: %s: field and language, e.g. specs/fa */
+			'page_text'        => sprintf( __( 'text corrected: %s', 'gadgetim-core' ), (string) ( $i['field'] ?? '' ) ),
+			'page_text_same'   => __( 'unchanged: the page already has this text', 'gadgetim-core' ),
+			/* translators: %s: version number */
+			'plugin_installed' => sprintf( __( 'installed and switched on (version %s) with the recommended settings', 'gadgetim-core' ), (string) ( $i['version'] ?? '' ) ),
+			'plugin_present'   => __( 'kept: the plugin is already installed, with the settings of the site', 'gadgetim-core' ),
 			default         => __( 'updated', 'gadgetim-core' ),
 		};
 	}

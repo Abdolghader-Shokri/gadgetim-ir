@@ -388,6 +388,10 @@ final class JsonLd {
 		if ( $profiles ) {
 			$store['sameAs'] = array_values( array_unique( $profiles ) );
 		}
+		$policy = self::return_policy( true );
+		if ( null !== $policy ) {
+			$store['hasMerchantReturnPolicy'] = $policy;
+		}
 
 		$site = [
 			'@type'      => 'WebSite',
@@ -483,6 +487,7 @@ final class JsonLd {
 			if ( $product instanceof WC_Product ) {
 				$markup['offers'] = self::sale_dates( $markup['offers'], self::sale_start( $product ), self::placeholder_end() );
 			}
+			$markup['offers'] = self::with_return_policy( $markup['offers'], self::return_policy( false ) );
 		}
 		// A copy is not the brand's own product: the page names the brand it copies next to its
 		// «Not original» label, the data names no brand (Google's merchant listings refuse goods that
@@ -586,6 +591,70 @@ final class JsonLd {
 				$offer['validFrom'] = $start;
 			}
 			$offers[ $i ] = $offer;
+		}
+		return $offers;
+	}
+
+	/**
+	 * The store's return policy (2026-12-11), from the return window the site promises in its trust
+	 * badges and policy texts (setting trust.return_window, «۷ روز ضمانت بازگشت کالا») and the terms
+	 * page, which since then states it: returns within the window by mail, free for a defective or
+	 * wrong item, and the buyer's right to withdraw without a reason under article 37 of Iran's
+	 * Electronic Commerce Law (at least 7 working days; the buyer pays only the return shipping).
+	 * Search Console listed "Missing field hasMerchantReturnPolicy" for all 60 merchant listings.
+	 *
+	 * Google recommends the policy on the organization, with the full set of properties, and allows a
+	 * smaller one on each offer; both are given. Null when the setting names no number of days.
+	 *
+	 * @param bool $full The organization's policy (true) or an offer's (false).
+	 * @return array<string,mixed>|null
+	 */
+	public static function return_policy( bool $full ): ?array {
+		$days = self::return_days( Settings::get_lang( 'trust.return_window', 'fa' ) );
+		if ( $days <= 0 ) {
+			return null;
+		}
+		$policy = [
+			'@type'                => 'MerchantReturnPolicy',
+			'applicableCountry'    => 'IR',
+			'returnPolicyCountry'  => 'IR',
+			'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+			'merchantReturnDays'   => $days,
+			'returnMethod'         => 'https://schema.org/ReturnByMail',
+		];
+		if ( $full ) {
+			$policy['itemDefectReturnFees'] = 'https://schema.org/FreeReturn';
+			$terms                          = function_exists( 'wc_terms_and_conditions_page_id' ) ? (int) wc_terms_and_conditions_page_id() : 0;
+			if ( $terms > 0 && 'publish' === get_post_status( $terms ) ) {
+				$policy['merchantReturnLink'] = (string) get_permalink( $terms );
+			}
+		}
+		return $policy;
+	}
+
+	/**
+	 * Number of days in a return-window text («۷ روز ضمانت بازگشت کالا», "7-day returns"), 0 when none.
+	 */
+	public static function return_days( string $text ): int {
+		$latin = strtr( $text, array_combine( [ '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹', '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩' ], [ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' ] ) );
+		return 1 === preg_match( '/(?<!\d)(\d{1,3})(?!\d)/', $latin, $m ) && (int) $m[1] > 0 && (int) $m[1] <= 365 ? (int) $m[1] : 0;
+	}
+
+	/**
+	 * Puts the return policy on every offer that has none.
+	 *
+	 * @param array<mixed>              $offers Offers of WooCommerce's product markup.
+	 * @param array<string,mixed>|null $policy An offer's return policy, or null.
+	 * @return array<mixed>
+	 */
+	public static function with_return_policy( array $offers, ?array $policy ): array {
+		if ( null === $policy ) {
+			return $offers;
+		}
+		foreach ( $offers as $i => $offer ) {
+			if ( is_array( $offer ) && ! isset( $offer['hasMerchantReturnPolicy'] ) ) {
+				$offers[ $i ]['hasMerchantReturnPolicy'] = $policy;
+			}
 		}
 		return $offers;
 	}

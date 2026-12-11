@@ -3491,3 +3491,119 @@ msgstr "%s در این سایت خالی است یا خوانده نمی‌شو�
 #, php-format
 msgid "text corrected: %s"
 msgstr "متن اصلاح شد: %s"
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "a package may not change the setting \"%s\"."
+msgstr "بسته اجازهٔ تغییر تنظیم «%s» را ندارد."
+
+#: includes/Import/OwnerTasks.php
+msgid "a setting entry needs \"expect\" and \"value\"."
+msgstr "سطر تنظیم باید «expect» و «value» داشته باشد."
+
+#: includes/Import/OwnerTasks.php
+msgid "the value was not accepted by the setting."
+msgstr "این مقدار را تنظیم نپذیرفت."
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "no product category \"%s\" on this site; nothing was changed."
+msgstr "دستهٔ کالای «%s» روی این سایت نیست؛ چیزی تغییر نکرد."
+
+#: includes/Import/OwnerTasks.php
+msgid "a term entry needs a known taxonomy, \"expect\" and a new name."
+msgstr "سطر دسته باید نوع شناخته‌شده، «expect» و نام تازه داشته باشد."
+
+#: includes/Import/OwnerTasks.php
+msgid "the term at this ID on this site is a different one; nothing was changed."
+msgstr "دستهٔ این شناسه روی این سایت دستهٔ دیگری است؛ چیزی تغییر نکرد."
+
+#: includes/Import/OwnerTasks.php
+msgid "no page has this ID on this site."
+msgstr "هیچ برگه‌ای روی این سایت این شناسه را ندارد."
+
+#: includes/Import/OwnerTasks.php
+msgid "the page at this ID on this site is a different one; nothing was changed."
+msgstr "برگهٔ این شناسه روی این سایت برگهٔ دیگری است؛ چیزی تغییر نکرد."
+
+#: includes/Import/OwnerTasks.php
+msgid "a page text entry needs a language and different find and replace texts."
+msgstr "سطر متن برگه باید زبان، و متن پیدا و جایگزینِ متفاوت داشته باشد."
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "the text to correct was expected %1$d times and found %2$d times; nothing was changed."
+msgstr "متنی که باید اصلاح شود %1$d بار انتظار می‌رفت و %2$d بار پیدا شد؛ چیزی تغییر نکرد."
+
+#: includes/Import/OwnerTasks.php
+msgid "the translation could not be saved."
+msgstr "ترجمه ذخیره نشد."
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "a package may not install the plugin \"%s\"."
+msgstr "بسته اجازهٔ نصب افزونهٔ «%s» را ندارد."
+
+#: includes/Import/OwnerTasks.php
+msgid "the plugin file is missing from the package or its SHA-256 does not match; nothing was installed."
+msgstr "فایل افزونه در بسته نیست یا SHA-256 آن نمی‌خواند؛ چیزی نصب نشد."
+
+#: includes/Import/OwnerTasks.php
+msgid "installing the plugin failed:"
+msgstr "نصب افزونه انجام نشد:"
+
+#: includes/Import/OwnerTasks.php
+msgid "the plugin was installed but could not be switched on:"
+msgstr "افزونه نصب شد ولی فعال نشد:"
+
+#: includes/Import/OwnerTasks.php
+#, php-format
+msgid "the site stopped with an error after the plugin was switched on, so it was switched off again: %s"
+msgstr "سایت بعد از فعال شدن افزونه با خطا از کار افتاد، پس افزونه دوباره غیرفعال شد: %s"
+
+#: includes/Import/Drop.php
+msgid "setting changed"
+msgstr "تنظیم عوض شد"
+
+#: includes/Import/Drop.php
+msgid "unchanged: the setting already had this value"
+msgstr "بی‌تغییر: تنظیم از قبل همین مقدار را داشت"
+
+#: includes/Import/Drop.php
+msgid "kept: the setting was changed on the site, so the package left it"
+msgstr "دست نخورد: این تنظیم روی سایت عوض شده بود، پس بسته آن را رها کرد"
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "category added: %s"
+msgstr "دسته اضافه شد: %s"
+
+#: includes/Import/Drop.php
+msgid "unchanged: the product already has these categories"
+msgstr "بی‌تغییر: کالا از قبل این دسته‌ها را داشت"
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "renamed; the old name was %s"
+msgstr "نام عوض شد؛ نام قبلی «%s» بود"
+
+#: includes/Import/Drop.php
+msgid "unchanged: the category already has this name"
+msgstr "بی‌تغییر: دسته از قبل همین نام را داشت"
+
+#: includes/Import/Drop.php
+msgid "kept: the category was renamed on the site, so the package left it"
+msgstr "دست نخورد: نام این دسته روی سایت عوض شده بود، پس بسته آن را رها کرد"
+
+#: includes/Import/Drop.php
+msgid "unchanged: the page already has this text"
+msgstr "بی‌تغییر: برگه از قبل همین متن را داشت"
+
+#: includes/Import/Drop.php
+#, php-format
+msgid "installed and switched on (version %s) with the recommended settings"
+msgstr "نصب و فعال شد (نسخهٔ %s)، با تنظیم‌های پیشنهادی"
+
+#: includes/Import/Drop.php
+msgid "kept: the plugin is already installed, with the settings of the site"
+msgstr "دست نخورد: افزونه از قبل نصب است، با تنظیم‌های خود سایت"

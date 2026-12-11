@@ -611,7 +611,7 @@ final class Bundle {
 	 *                                             come back with the scrape result (loopback blocked,
 	 *                                             a cache in front, a timeout).
 	 */
-	private static function health(): array {
+	public static function health(): array {
 		if ( function_exists( 'session_status' ) && PHP_SESSION_ACTIVE === session_status() ) {
 			session_write_close(); // An open session would block the loopback request.
 		}
