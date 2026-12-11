@@ -17,3 +17,9 @@
 # ops/CONTENT_LEDGER.md: the ledger header names the Local copy's address on purpose, for the
 # engineer who runs the daily skill. ops/ is never shipped to the host.
 ops/CONTENT_LEDGER.md	local-address	http://gadgetim\.local\. Languages
+# The official LiteSpeed Cache plugin, shipped unchanged inside a content package for the owner
+# (Import\OwnerTasks plugins[], 2026-12-11): the zip is the wordpress.org release, checked by SHA-256
+# on the live site. Its SVG icons have CRLF line endings and its code names localhost on purpose
+# (QUIC.cloud and server checks). Not our code, so it is not changed here.
+*/plugins/litespeed-cache.*.zip!/litespeed-cache/*	crlf	.
+*/plugins/litespeed-cache.*.zip!/litespeed-cache/*	local-address	.
